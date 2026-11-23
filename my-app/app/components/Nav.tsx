@@ -91,7 +91,7 @@ export default function Nav() {
               Minerra
             </span>
           </Link>
-          <div className="hidden items-center gap-3 md:flex bg-background/95 backdrop-blur-xl md:hidden">
+          <div className="hidden items-center gap-3 md:flex bg-background/95 backdrop-blur-xl md:block">
             {links.map((l) => (
               <Link
                 key={l.href}

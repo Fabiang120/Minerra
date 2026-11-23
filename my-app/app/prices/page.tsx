@@ -1,6 +1,9 @@
 "use client";
 import { useState } from "react";
 
+// Database with crypto market cap, volume, gainers, losers
+// Different coins, algorithms, price, 24h,7d, volume, indv market cap
+
 export default function Prices() {
   const stats = [
     { label: "TOTAL MARKET CAP", value: "$1.32T" },

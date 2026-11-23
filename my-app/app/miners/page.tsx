@@ -1,6 +1,9 @@
 "use client"
 import { useState } from 'react';
 
+// Need access to a database / backend with btc price, kwh avg
+// Along with cryptocurrency types, and symbols
+// Need the name of miners, hashrate, power, profit/day, status, algorithm,
 export default function Miners() {
   const [coins] = useState(["ALL", "BTC", "ZEC", "LTC", "DOGE", "ETC", "XMR", "KDA", "ALEO", "RXD", "GRIN"]);
   const coinMeta: Record<string, { symbol: string; bg: string }> = {

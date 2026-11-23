@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-
+// Vendors and countries from a database, vendor names, vendor description, country, trust, payment, country, 
 export default function Vendors() {
   type Vendor = {
     description: string;
@@ -127,7 +127,7 @@ export default function Vendors() {
         </dl>
       </div>
 
-      <div className="col-span-full min-w-0 flex flex-col gap-4 lg:col-start-4 lg:col-end-9 xl:col-start-4 xl:col-end-13">
+      <div className="col-span-full min-w-0 flex flex-col gap-6 lg:col-start-4 lg:col-end-9 xl:col-start-4 xl:col-end-13">
         <div className="flex flex-wrap gap-2">
           {regions.map((r) => {
             const active = selectedRegion === r;
@@ -172,20 +172,20 @@ export default function Vendors() {
           />
         </div>
 
-        <div className="bg-surface rounded-2xl overflow-hidden w-full ring-1 ring-border">
+        <div className="bg-surface overflow-x-auto rounded-2xl overflow-hidden min-w-0 ring-1 ring-border">
           <table className="w-full text-left">
             <thead>
               <tr className="bg-surface border-b border-border text-xs uppercase tracking-wider text-muted-foreground font-medium">
                 <th className="py-4 px-4">VENDOR</th>
                 <th className="py-4 px-4">COUNTRY</th>
-                <th className="py-4 px-4 hidden lg:table-cell">PAYMENT</th>
-                <th className="py-4 px-4 text-right">TRUST</th>
+                <th className="py-4 px-4">PAYMENT</th>
+                <th className="py-4 px-4">TRUST</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border text-sm">
               {filtered.map((v) => (
                 <tr key={v.vendor} className="hover:bg-surface-elevated/50 transition-colors">
-                  <td className="py-4 px-4">
+                  <td className="py-4 px-4 min-w-80 max-w-70">
                     <div className="flex items-center gap-3">
                       <span className="flex size-10 shrink-0 items-center justify-center bg-surface-elevated text-xs font-semibold text-white ring-1 ring-border">
                         {getInitials(v.vendor)}
@@ -196,9 +196,9 @@ export default function Vendors() {
                       </div>
                     </div>
                   </td>
-                  <td className="py-4 px-4 text-muted-foreground">{v.country}</td>
-                  <td className="py-4 px-4 text-muted-foreground hidden lg:table-cell">{v.payment}</td>
-                  <td className="py-4 px-4 text-right">
+                  <td className="py-4 px-4 text-muted-foreground whitespace-nowrap">{v.country}</td>
+                  <td className="py-4 px-4 text-muted-foreground whitespace-nowrap">{v.payment}</td>
+                  <td className="py-4 px-4 text-left whitespace-nowrap">
                     <span className={`inline-block text-xs border border-border px-2.5 py-1 rounded-md font-medium ${v.trust === "Trusted" ? "bg-background text-gold" : "bg-background text-muted-foreground"
                       }`}>
                       {v.trust}
@@ -208,7 +208,7 @@ export default function Vendors() {
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="py-8 text-center text-xs text-muted-foreground">
+                  <td colSpan={4} className="py-8 text-center text-xs text-muted-foreground whitespace-nowrap">
                     No vendors match your search criteria.
                   </td>
                 </tr>

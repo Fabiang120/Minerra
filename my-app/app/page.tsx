@@ -1,8 +1,10 @@
+// Need a fetch for backend vendors verified, rejected vendors, asic models tracked
 const stats = [
   { label: "Vendors verified", value: "12" },
   { label: "Rejected this year", value: "47" },
   { label: "ASIC models tracked", value: "60+" },
 ];
+
 
 export default function Home() {
   return (
