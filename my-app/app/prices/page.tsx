@@ -156,10 +156,10 @@ export default function Prices() {
         <p className="mt-2 max-w-[44ch]">
           The cryptocurrencies most relevant to ASIC and GPU mining economics — with 24h and 7d motion, volume, market cap and per-algorithm filtering.
         </p>
-        <div className="grid gap-px grid-cols-2 overflow-hidden bg-border ring-1 ring-border">
+        <div className="grid gap-px grid-cols-2 bg-border ring-1 ring-border">
           {stats.map((s) => (
-            <div key={s.label} className="bg-background p-4 text-left">
-              <div className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">
+            <div key={s.label} className="bg-background p-4 text-left flex flex-col justify-center">
+              <div className="mt-1 text-xs uppercase tracking-wider text-muted-foreground whitespace-nowrap">
                 {s.label}
               </div>
               <div className="text-lg font-medium tabular-nums">
@@ -171,7 +171,7 @@ export default function Prices() {
       </div>
 
       <div className="col-span-full min-w-0 flex flex-col gap-6 lg:col-start-4 lg:col-end-9 xl:col-start-4 xl:col-end-13">
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-1.5">
           {algorithms.map((a) => {
             const active = selectedAlgorithm === a;
             return (

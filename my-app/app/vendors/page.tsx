@@ -136,8 +136,8 @@ export default function Vendors() {
                 key={r}
                 onClick={() => handleSelectRegion(r)}
                 className={`py-1.5 px-4 rounded-2xl text-xs font-medium transition-colors border ${active
-                  ? "bg-foreground text-background border-foreground font-semibold"
-                  : "bg-surface text-muted-foreground hover:text-foreground border-border"
+                  ? "bg-foreground text-background ring-1 ring-foreground font-semibold"
+                  : "bg-surface text-muted-foreground hover:text-foreground ring-1 ring-border"
                   }`}
               >
                 {r}
