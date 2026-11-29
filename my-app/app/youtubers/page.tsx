@@ -164,7 +164,7 @@ export default function Youtubers() {
               key={y.name}
               href={y.url}
               target="_blank"
-              rel="nopener noreferrer"
+              rel="noopener noreferrer"
               className="flex flex-col justify-between bg-surface rounded-2xl p-6 ring-1 ring-border transition-transform hover:bg-surface-elevated hover:-translate-y-0.5 hover:cursor-pointer"
             >
               <div className="flex flex-col items-start gap-3">
