@@ -156,20 +156,41 @@ export default function Prices() {
         <p className="mt-2 max-w-[44ch]">
           The cryptocurrencies most relevant to ASIC and GPU mining economics — with 24h and 7d motion, volume, market cap and per-algorithm filtering.
         </p>
-        <div className="grid gap-px grid-cols-2 bg-border ring-1 ring-border">
-          {stats.map((s) => (
-            <div key={s.label} className="bg-background p-4 text-left flex flex-col justify-center">
-              <div className="mt-1 text-xs uppercase tracking-wider text-muted-foreground whitespace-nowrap">
-                {s.label}
-              </div>
-              <div className="text-lg font-medium tabular-nums">
-                {s.value}
-              </div>
-            </div>
-          ))}
-        </div>
+        <dl className="grid grid-cols-2 gap-px overflow-hidden bg-border ring-1 ring-border">
+          <div className="bg-background p-4">
+            <dt className="text-xs uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+              Total market cap
+            </dt>
+            <dd className="mt-1 text-xl font-medium tabular-nums">
+              {stats[0].value}
+            </dd>
+          </div>
+          <div className="bg-background p-4">
+            <dt className="text-xs uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+              24h volume
+            </dt>
+            <dd className="mt-1 text-xl font-medium tabular-nums">
+              {stats[1].value}
+            </dd>
+          </div>
+          <div className="bg-background p-4">
+            <dt className="text-xs uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+              Gainers
+            </dt>
+            <dd className="mt-1 text-xl font-medium tabular-nums text-success">
+              {stats[2].value}
+            </dd>
+          </div>
+          <div className="bg-background p-4">
+            <dt className="text-xs uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+              Losers
+            </dt>
+            <dd className="mt-1 text-xl font-medium tabular-nums text-destructive">
+              {stats[3].value}
+            </dd>
+          </div>
+        </dl>
       </div>
-
       <div className="col-span-full min-w-0 flex flex-col gap-6 lg:col-start-4 lg:col-end-9 xl:col-start-4 xl:col-end-13">
         <div className="flex flex-wrap gap-1.5">
           {algorithms.map((a) => {
@@ -178,9 +199,9 @@ export default function Prices() {
               <button
                 key={a}
                 onClick={() => handleSelectedAlgorithm(a)}
-                className={`py-1.5 px-2 text-xs font-medium transition-colors border-border border-0.5 ${active
-                    ? "bg-foreground text-background"
-                    : "bg-surface text-muted-foreground hover:text-foreground border border-border"
+                className={`py-1.5 px-2 text-xs font-medium transition-colors border-border border ${active
+                    ? "bg-foreground text-background border-foreground"
+                    : "bg-surface text-muted-foreground hover:text-foreground border-border"
                   }`}
               >
                 {a}
@@ -207,7 +228,7 @@ export default function Prices() {
           <input
             id="search-coin"
             aria-label="Search coin"
-            className="bg-surface text-foreground placeholder:text-muted-foreground w-full py-3 pl-9 pr-3 text-sm focus:outline-none"
+            className="bg-surface text-foreground placeholder:text-muted-foreground w-full py-3 pl-9 pr-3 text-sm ring-1 ring-border"
             type="text"
             value={searchedCoin}
             onChange={(e) => setSearchedCoin(e.target.value)}
@@ -235,7 +256,7 @@ export default function Prices() {
                   key={c.Coin}
                   className="hover:bg-surface-elevated/50 transition-colors"
                 >
-                  <td className="py-4 px-4 text-xs text-muted-foreground tabular-nums text-left">
+                  <td className="py-4 px-4 text-xs tabular-nums text-left">
                     {index + 1}
                   </td>
                   <td className="py-4 px-4 text-left whitespace-nowrap">
@@ -259,7 +280,13 @@ export default function Prices() {
                     </span>
                   </td>
                   <td className="py-4 px-4 text-right text-foreground tabular-nums font-medium whitespace-nowrap">
-                    ${c.Price < 1 ? c.Price.toFixed(4) : c.Price.toLocaleString()}
+                    ${
+                      c.Price < 1
+                      ? c.Price.toFixed(4)
+                        : c.Price.toLocaleString("en-US", {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
                   </td>
                   <td
                     className={`py-4 px-4 text-right tabular-nums whitespace-nowrap ${c.twentyfour.startsWith("+")
@@ -277,10 +304,10 @@ export default function Prices() {
                   >
                     {c.sevenday}
                   </td>
-                  <td className="py-4 px-4 text-right text-muted-foreground tabular-nums whitespace-nowrap">
+                  <td className="py-4 px-4 text-right tabular-nums whitespace-nowrap">
                     {c.volume}
                   </td>
-                  <td className="py-4 px-4 text-right text-muted-foreground tabular-nums whitespace-nowrap">
+                  <td className="py-4 px-4 text-right tabular-nums whitespace-nowrap">
                     {c.marketcap}
                   </td>
                 </tr>
@@ -289,7 +316,7 @@ export default function Prices() {
                 <tr>
                   <td
                     colSpan={8}
-                    className="py-8 text-center text-xs text-muted-foreground"
+                    className="py-8 text-center text-xs"
                   >
                     No coins match your criteria.
                   </td>

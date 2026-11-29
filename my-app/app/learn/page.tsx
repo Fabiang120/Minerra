@@ -201,7 +201,7 @@ export default function Learn() {
               <button
                 key={e}
                 onClick={() => handleSelectedExperience(e)}
-                className={`px-3.5 py-1.5 text-xs font-medium ring-1 ${active
+                className={`px-3.5 py-1.5 text-xs ring-1 ${active
                   ? "bg-foreground text-background ring-foreground"
                   : "bg-surface text-muted-foreground ring-border hover:text-foreground"
                   }`}
@@ -218,7 +218,7 @@ export default function Learn() {
                 key={l.name}
                 href={l.url}
                 target="_blank"
-                rel="noreferrer"
+                rel="nopener noreferrer"
                 className="flex flex-col bg-surface p-6 ring-1 ring-border transition-transform hover:bg-surface-elevated hover:-translate-y-0.5 hover:cursor-pointer"
               >
                 <div className="mb-4 flex items-center gap-2">
@@ -229,8 +229,8 @@ export default function Learn() {
                     {l.type}
                   </span>
                 </div>
-                <h3 className="text-base font-medium text-foreground">{l.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{l.whenToStudy}</p>
+                <h3 className="text-base font-medium">{l.name}</h3>
+                <p className="mt-2 text-sm">{l.whenToStudy}</p>
                 <div className="mt-5 flex-1 flex items-end justify-start">
                   <span className="inline-flex items-center gap-1 text-xs font-medium text-foreground/80">
                     Open Resource

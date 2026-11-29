@@ -112,7 +112,7 @@ export default function Vendors() {
       <div className="col-span-full flex flex-col mb-6 lg:px-3 lg:mr-3 lg:col-start-1 lg:col-end-4 xl:col-start-1 xl:col-end-4 lg:mb-0 gap-4">
         <h4 className="text-xs font-medium tracking-[0.15em] text-gold uppercase">Personally Verified</h4>
         <h1>Trusted vendors.</h1>
-        <p className="mt-2 max-w-[44ch] max-w-lg:max-w-none text-pretty">Directory of official distributors and resellers. Each is manually audited, we strike anyone who ships late, ghosts support, or misrepresents inventory.</p>
+        <p className="mt-2 max-w-[44ch] max-w-lg:max-w-none">Directory of official distributors and resellers. Each is manually audited, we strike anyone who ships late, ghosts support, or misrepresents inventory.</p>
         <dl className="grid gap-px grid-cols-2 overflow-hidden rounded-2xl bg-border ring-1 ring-border">
           <div className="bg-background p-4">
             <dt className="uppercase">Vendors</dt>
@@ -135,7 +135,7 @@ export default function Vendors() {
               <button
                 key={r}
                 onClick={() => handleSelectRegion(r)}
-                className={`py-1.5 px-4 rounded-2xl text-xs font-medium transition-colors border ${active
+                className={`py-1.5 px-4 rounded-2xl text-xs ${active
                   ? "bg-foreground text-background ring-1 ring-foreground font-semibold"
                   : "bg-surface text-muted-foreground hover:text-foreground ring-1 ring-border"
                   }`}
@@ -164,7 +164,7 @@ export default function Vendors() {
           <input
             id="search-vendor"
             aria-label="Search Vendors"
-            className="bg-surface text-foreground placeholder:text-muted-foreground rounded-2xl w-full py-3 pl-9 pr-3 text-sm focus:outline-none"
+            className="bg-surface text-foreground placeholder:text-muted-foreground rounded-2xl w-full py-3 pl-9 pr-3 text-sm focus:outline-none ring-1 ring-border"
             type="text"
             value={searchedVendor}
             onChange={(e) => setSearchedVendor(e.target.value)}
@@ -185,7 +185,7 @@ export default function Vendors() {
             <tbody className="divide-y divide-border text-sm">
               {filtered.map((v) => (
                 <tr key={v.vendor} className="hover:bg-surface-elevated/50 transition-colors">
-                  <td className="py-4 px-4 min-w-80 max-w-70">
+                  <td className="py-4 px-4 min-w-70 max-w-xs">
                     <div className="flex items-center gap-3">
                       <span className="flex size-10 shrink-0 items-center justify-center bg-surface-elevated text-xs font-semibold text-white ring-1 ring-border">
                         {getInitials(v.vendor)}
@@ -208,7 +208,7 @@ export default function Vendors() {
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="py-8 text-center text-xs text-muted-foreground whitespace-nowrap">
+                  <td colSpan={4} className="py-8 text-center text-xs whitespace-nowrap">
                     No vendors match your search criteria.
                   </td>
                 </tr>

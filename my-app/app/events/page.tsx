@@ -10,37 +10,41 @@ export default function Events() {
 
   const events: Event[] = [
     {
-      name: "MINEXCHANGE: SME Annual Conference & Expo",
-      year: 2027,
-      startDate: "Feb 28",
-      endDate: "Mar 03",
-      location: "Denver, Colorado, USA",
-      description: "One of the world's premier mining engineering conferences, uniting industry leaders, operators, and innovators."
-    },
-    {
-      name: "CIM Convention + Expo",
-      year: 2027,
-      startDate: "May 02",
-      endDate: "May 05",
-      location: "Montreal, Quebec, Canada",
-      description: "The Canadian Institute of Mining, Metallurgy and Petroleum annual gathering showcasing technological advancements and sustainable mining practices."
-    },
-    {
-      name: "World Mining Congress",
+      name: "Mining Disrupt",
       year: 2026,
-      startDate: "Oct 18",
-      endDate: "Oct 22",
-      location: "Brisbane, Queensland, Australia",
-      description: "Global forum discussing the future of mineral resources, automation, extraction technologies, and ESG compliance."
+      startDate: "Jul 21",
+      endDate: "Jul 23",
+      location: "Miami, Florida, USA",
+      description:
+        "The largest global Bitcoin mining expo featuring ASIC manufacturers, hosting providers, and immersion cooling vendors.",
     },
     {
-      name: "MinExpo International",
-      year: 2028,
-      startDate: "Sep 24",
-      endDate: "Sep 26",
+      name: "Bitcoin 2026 — Mining Stage",
+      year: 2026,
+      startDate: "May 27",
+      endDate: "May 29",
       location: "Las Vegas, Nevada, USA",
-      description: "The massive global showcase for state-of-the-art mining equipment, heavy machinery, and digital fleet management systems."
-    }
+      description:
+        "Dedicated proof-of-work track covering grid stabilization, hashrate derivatives, and Stratum V2 decentralization.",
+    },
+    {
+      name: "Energy & Mining Summit",
+      year: 2026,
+      startDate: "Oct 14",
+      endDate: "Oct 15",
+      location: "Austin, Texas, USA",
+      description:
+        "Technical summit focused on flare-gas mitigation, ERCOT curtailment strategies, and behind-the-meter data centers.",
+    },
+    {
+      name: "Empower: Energizing Bitcoin",
+      year: 2027,
+      startDate: "Mar 10",
+      endDate: "Mar 11",
+      location: "Houston, Texas, USA",
+      description:
+        "Conference uniting energy producers, utilities, and industrial Bitcoin miners on grid-scale compute infrastructure.",
+    },
   ];
 
   return (

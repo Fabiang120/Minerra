@@ -90,7 +90,7 @@ export default function Miners() {
     setSearchedMiner(miner);
   }
   const handleSelectedCoin = (coin: string) => {
-    setSelectedCoin((prev) => (prev === coin ? "All" : coin));
+    setSelectedCoin((prev) => (prev === coin ? "ALL" : coin));
   }
 
   const filteredMiners = miners.filter((m) => {
@@ -112,7 +112,7 @@ export default function Miners() {
         <h1>
           ASIC miners.
         </h1>
-        <p className="mt-2 max-w-[44ch] text-pretty">
+        <p className="mt-2 max-w-[44ch]">
           Every modern ASIC ranked by daily net profitability at industrial pricing of $0.06 / kWh.
         </p>
         <div className="mt-2 flex items-center gap-1">
@@ -130,7 +130,7 @@ export default function Miners() {
               <button
                 key={c}
                 onClick={() => handleSelectedCoin(c)}
-                className={`inline-flex items-center gap-1.5 py-1.5 px-3 rounded-2xl text-xs font-medium transition-colors border ${active
+                className={`inline-flex items-center gap-1.5 py-1.5 px-3 rounded-2xl text-xs border ${active
                     ? "bg-foreground text-background border-foreground font-semibold"
                     : "bg-surface text-muted-foreground hover:text-foreground border-border"
                   }`}
@@ -163,23 +163,23 @@ export default function Miners() {
           <input
             id="search-miner"
             aria-label="Search miners"
-            className="bg-surface text-foreground placeholder:text-muted-foreground rounded-2xl w-full py-3 pl-9 pr-3 text-sm focus:outline-none focus:ring-1 focus:ring-border"
+            className="bg-surface text-foreground placeholder:text-muted-foreground rounded-2xl w-full py-3 pl-9 pr-3 text-sm ring-1 ring-border"
             type="text"
             value={searchedMiner}
             onChange={(e) => handleSearchedMiner(e.target.value)}
             placeholder="Search miners"
           />
         </div>
-
-        <div className="bg-surface rounded-2xl overflow-hidden w-full">
+        {/* Right now the table is not scrollable on lg */}
+        <div className="bg-surface overflow-x-auto rounded-2xl overflow-hidden w-full">
           <table className="w-full text-left">
             <thead>
               <tr className="bg-surface border-b border-border text-xs uppercase tracking-wider text-muted-foreground font-medium">
                 <th className="py-4 px-4">MODEL</th>
-                <th className="py-4 px-4 hidden lg:block">RELEASE</th>
+                <th className="py-4 px-4 hidden lg:table-cell">RELEASE</th>
                 <th className="py-4 px-4">HASHRATE</th>
                 <th className="py-4 px-4">POWER</th>
-                <th className="py-4 px-4 hidden lg:block">ALGORITHM</th>
+                <th className="py-4 px-4 hidden lg:table-cell">ALGORITHM</th>
                 <th className="py-4 px-4">PROFIT / DAY</th>
                 <th className="py-4 px-4">STATUS</th>
               </tr>
@@ -199,10 +199,10 @@ export default function Miners() {
                         </div>
                       </div>
                     </td>
-                    <td className="py-4 px-4 text-muted-foreground hidden lg:table-cell">{m.release}</td>
+                    <td className="py-4 px-4 hidden lg:table-cell">{m.release}</td>
                     <td className="py-4 px-4 text-foreground tabular-nums">{m.hashrate}</td>
-                    <td className="py-4 px-4 text-muted-foreground tabular-nums">{m.power}</td>
-                    <td className="py-4 px-4 text-muted-foreground tabular-nums hidden lg:table-cell">{m.algorithm}</td>
+                    <td className="py-4 px-4 tabular-nums">{m.power}</td>
+                    <td className="py-4 px-4 tabular-nums hidden lg:table-cell">{m.algorithm}</td>
                     <td className="py-4 px-4 text-success tabular-nums">{m.profit}</td>
                     <td className="py-4 px-4">
                       <span className="text-xs border border-border px-2.5 py-1 rounded-md text-muted-foreground">

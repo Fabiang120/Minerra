@@ -1,5 +1,4 @@
-"use client";
-
+"use client"
 export default function Youtubers() {
   type youtuber = {
     name: string;
@@ -165,7 +164,7 @@ export default function Youtubers() {
               key={y.name}
               href={y.url}
               target="_blank"
-              rel="noreferrer"
+              rel="nopener noreferrer"
               className="flex flex-col justify-between bg-surface rounded-2xl p-6 ring-1 ring-border transition-transform hover:bg-surface-elevated hover:-translate-y-0.5 hover:cursor-pointer"
             >
               <div className="flex flex-col items-start gap-3">
@@ -179,8 +178,8 @@ export default function Youtubers() {
                     {y.subcount}K subs
                   </span>
                 </div>
-                <h3 className="text-base font-medium text-foreground">{y.name}</h3>
-                <p className="text-sm leading-relaxed text-muted-foreground">{y.description}</p>
+                <h3 className="text-base font-medium">{y.name}</h3>
+                <p className="text-sm">{y.description}</p>
               </div>
 
               <div className="mt-5 flex items-center gap-1 text-xs font-medium text-foreground/80">
