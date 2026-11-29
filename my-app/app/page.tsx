@@ -10,7 +10,7 @@ export default function Home() {
   return (
     <section className="relative overflow-hidden px-6 pt-20 pb-24">
       <div className="mx-auto max-w-7xl text-center">
-        <h1 className="mx-auto mb-8 max-w-[22ch text-5xl font-semibold">
+        <h1 className="mx-auto mb-8 max-w-[22ch] text-5xl font-semibold">
           Verified mining hardware, without the noise or scams.
         </h1>
         <p className="mx-auto mb-16 max-w-[56ch]">
