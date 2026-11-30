@@ -218,7 +218,7 @@ export default function Learn() {
                 key={l.name}
                 href={l.url}
                 target="_blank"
-                rel="nopener noreferrer"
+                rel="noopener noreferrer"
                 className="flex flex-col bg-surface p-6 ring-1 ring-border transition-transform hover:bg-surface-elevated hover:-translate-y-0.5 hover:cursor-pointer"
               >
                 <div className="mb-4 flex items-center gap-2">
