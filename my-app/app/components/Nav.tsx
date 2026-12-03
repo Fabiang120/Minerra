@@ -69,7 +69,6 @@ export default function Nav() {
       document.body.style.overflow = "";
     };
   }, [open]);
-  
 
   return (
     <>
@@ -83,7 +82,10 @@ export default function Nav() {
           }}
         />
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-6">
-          <Link href="/" aria-label="Minerra home" className="shrink-0">
+          <Link
+            href="/" aria-label="Minerra home" className="shrink-0"
+            onClick={() => setOpen(false)}
+          >
             <span
               className="text-3xl leading-none text-foreground"
               style={{ fontFamily: "'Allura', cursive" }}
@@ -91,7 +93,7 @@ export default function Nav() {
               Minerra
             </span>
           </Link>
-          <div className="hidden items-center gap-3 md:flex bg-background/95 backdrop-blur-xl md:block">
+          <div className="hidden items-center gap-3 md:flex bg-background/95 backdrop-blur-xl">
             {links.map((l) => (
               <Link
                 key={l.href}
@@ -125,8 +127,7 @@ export default function Nav() {
         <div
           id="mobile-menu"
           className="fixed inset-0 z-40 overflow-y-auto bg-background/95 pt-20 backdrop-blur-xl md:hidden">
-          <div
-            id="mobile-menu"
+          <div 
             className="flex flex-col py-6 px-6 gap-1">
             {links.map((l) => (
               <Link

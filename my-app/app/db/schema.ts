@@ -42,7 +42,7 @@ export const miners = pgTable("miners", {
 })
 
 // Vendors have name, description, country, region,  payment methods, trust tier (Trusted / Watch).
-export const Vendors = pgTable("vendors", {
+export const vendors = pgTable("vendors", {
   id: serial('id').primaryKey(),
   name: text("name").notNull(),
   description: text("description").notNull(),
