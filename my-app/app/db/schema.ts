@@ -88,4 +88,5 @@ export const events = pgTable("events", {
   endDate: text("end_date").notNull(),
   location: text("location").notNull(),
   description: text("description").notNull(),
+  eventUrl: text("event_url").notNull(),
 });

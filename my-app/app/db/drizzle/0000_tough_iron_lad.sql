@@ -1,13 +1,3 @@
-CREATE TABLE "vendors" (
-	"id" serial PRIMARY KEY NOT NULL,
-	"name" text NOT NULL,
-	"description" text NOT NULL,
-	"country" text NOT NULL,
-	"region" text NOT NULL,
-	"payment_methods" text[] NOT NULL,
-	"trust_tier" text NOT NULL
-);
---> statement-breakpoint
 CREATE TABLE "coins" (
 	"coingecko_id" text PRIMARY KEY NOT NULL,
 	"name" text NOT NULL,
@@ -31,7 +21,8 @@ CREATE TABLE "events" (
 	"start_date" text NOT NULL,
 	"end_date" text NOT NULL,
 	"location" text NOT NULL,
-	"description" text NOT NULL
+	"description" text NOT NULL,
+	"event_url" text NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "learn_resources" (
@@ -55,6 +46,16 @@ CREATE TABLE "miners" (
 	"watts" integer NOT NULL,
 	"gross_daily_revenue" double precision NOT NULL,
 	"status_ranking" text[] DEFAULT '{}' NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "vendors" (
+	"id" serial PRIMARY KEY NOT NULL,
+	"name" text NOT NULL,
+	"description" text NOT NULL,
+	"country" text NOT NULL,
+	"region" text NOT NULL,
+	"payment_methods" text[] NOT NULL,
+	"trust_tier" text NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "youtubers" (

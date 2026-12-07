@@ -5,7 +5,7 @@ import { db } from "./index";
 import { vendors, learnResources, youtubers, events } from "./schema";
 
 async function seed() {
-  console.log("Seeding manual tables...");
+
   
   await db
     .insert(vendors)
@@ -20,8 +20,174 @@ async function seed() {
       },
     ])
     .onConflictDoNothing();
-  console.log("Seeding learning resources...");
 
+  await db
+    .insert(youtubers)
+    .values([
+      {
+        name: "Davinci Jeremie",
+        description:
+          "Early Bitcoin pioneer (davincij15) analyzing price action, self-custody, and monetary freedom.",
+        subCount: 923,
+        channelUrl: "https://www.youtube.com/@davincij15",
+      },
+      {
+        name: "Mark Moss",
+        description:
+          "Macroeconomic cycles, monetary history, and long-term Bitcoin game theory.",
+        subCount: 835,
+        channelUrl: "https://www.youtube.com/@1MarkMoss",
+      },
+      {
+        name: "Anthony Pompliano",
+        description:
+          "Interviews with institutional investors, energy executives, and macro analysts on Bitcoin adoption.",
+        subCount: 651,
+        channelUrl: "https://www.youtube.com/@AnthonyPompliano",
+      },
+      {
+        name: "VoskCoin",
+        description:
+          "ASIC hardware unboxings, residential mining setups, and live power draw and efficiency tests.",
+        subCount: 645,
+        channelUrl: "https://www.youtube.com/@VoskCoin",
+      },
+      {
+        name: "MMCrypto",
+        description:
+          "Daily technical analysis, on-chain chart structures, and short-to-mid-term Bitcoin price setups.",
+        subCount: 620,
+        channelUrl: "https://www.youtube.com/@MMCryptoTube",
+      },
+      {
+        name: "The Moon (Carl Runefelt)",
+        description:
+          "Daily Bitcoin market updates, breaking news coverage, and technical price patterns.",
+        subCount: 613,
+        channelUrl: "https://www.youtube.com/c/TheMoonCarl",
+      },
+      {
+        name: "BTC Sessions",
+        description:
+          "Hands-on tutorials on full nodes (Umbrel, Start9), hardware wallets, and UTXO privacy.",
+        subCount: 406,
+        channelUrl: "https://www.youtube.com/@BTCSessions",
+      },
+      {
+        name: "aantonop (Andreas Antonopoulos)",
+        description:
+          "Foundational talks on peer-to-peer consensus, protocol security, and open money systems.",
+        subCount: 349,
+        channelUrl: "https://www.youtube.com/@aantonop",
+      },
+      {
+        name: "Red Panda Mining",
+        description:
+          "ASIC and GPU farm builds, immersion cooling setups, 240V power, and thermal management.",
+        subCount: 294,
+        channelUrl: "https://www.youtube.com/@RedPandaMining",
+      },
+      {
+        name: "Bitcoin University (Matthew Kratter)",
+        description:
+          "Concise analysis of mining pool centralization, node validation, and network attack vectors.",
+        subCount: 276,
+        channelUrl: "https://www.youtube.com/@Bitcoin_University",
+      },
+      {
+        name: "Bitcoin Magazine",
+        description:
+          "Keynote speeches, miner roundtables, industry interviews, and global conference coverage.",
+        subCount: 261,
+        channelUrl: "https://www.youtube.com/@BitcoinMagazine",
+      },
+      {
+        name: "Natalie Brunell (Coin Stories)",
+        description:
+          "Long-form interviews on Bitcoin energy grids, monetary policy, and institutional adoption.",
+        subCount: 245,
+        channelUrl: "https://www.youtube.com/@nataliebrunell",
+      },
+      {
+        name: "Swan Bitcoin",
+        description:
+          "In-depth discussions with Bitcoin Core contributors, macro strategists, and mining leaders.",
+        subCount: 229,
+        channelUrl: "https://www.youtube.com/@Swan_Bitcoin",
+      },
+      {
+        name: "The Hobbyist Miner",
+        description:
+          "Home ASIC mining guides focusing on sound suppression boxes, CFM airflow, and breaker panels.",
+        subCount: 176,
+        channelUrl: "https://www.youtube.com/@TheHobbyistMiner",
+      },
+      {
+        name: "Son of a Tech",
+        description:
+          "ASIC firmware flashing, power metering, algorithm benchmarks, and hardware repair.",
+        subCount: 171,
+        channelUrl: "https://www.youtube.com/@SonofaTech",
+      },
+      {
+        name: "Simply Bitcoin",
+        description:
+          "Daily breakdowns covering mempool statistics, node counts, and network hash rate trends.",
+        subCount: 129,
+        channelUrl: "https://www.youtube.com/@SimplyBitcoin",
+      },
+      {
+        name: "TFTC (Marty Bent)",
+        description:
+          "Interviews focused on stranded-gas mining, energy infrastructure, and Bitcoin freedom tech.",
+        subCount: 101,
+        channelUrl: "https://www.youtube.com/@TFTC",
+      },
+      {
+        name: "Crypto Currently",
+        description:
+          "Market commentary, macro sentiment, and updates on ongoing Bitcoin market cycles.",
+        subCount: 97,
+        channelUrl: "https://www.youtube.com/@cryptocurrentlyYT",
+      },
+      {
+        name: "Rabid Mining",
+        description:
+          "Hash rate efficiency testing, rig builds, undervolting, and small-scale mining experiments.",
+        subCount: 82,
+        channelUrl: "https://www.youtube.com/@RabidMining",
+      },
+      {
+        name: "Crypto Kid",
+        description:
+          "Daily chart analysis, technical setups, and perspectives on emerging Bitcoin trends.",
+        subCount: 68,
+        channelUrl: "https://www.youtube.com/@cryptokid",
+      },
+      {
+        name: "Braiins",
+        description:
+          "Stratum V2 protocol development, mining pool architecture, and Braiins OS autotuning firmware.",
+        subCount: 45,
+        channelUrl: "https://www.youtube.com/@BraiinsMining",
+      },
+      {
+        name: "DJ Mines",
+        description:
+          "Commercial facility builds, containerized ASIC deployments, and 480V three-phase electrical work.",
+        subCount: 42,
+        channelUrl: "https://www.youtube.com/@DJMines",
+      },
+      {
+        name: "Chasing Bitcoin",
+        description:
+          "ASIC hashboard troubleshooting, micro-soldering diagnostics, and power supply repairs.",
+        subCount: 36,
+        channelUrl: "https://www.youtube.com/@ChasingBitcoin",
+      },
+    ])
+    .onConflictDoNothing();
+  
   await db
     .insert(learnResources)
     .values([
@@ -199,174 +365,55 @@ async function seed() {
     ])
     .onConflictDoNothing();
   
-  console.log("Seeding Youtubers...")
-  await db
-    .insert(youtubers)
-    .values([
-      {
-        name: "Davinci Jeremie",
-        description:
-          "Early Bitcoin pioneer (davincij15) analyzing price action, self-custody, and monetary freedom.",
-        subCount: 923,
-        channelUrl: "https://www.youtube.com/@davincij15",
-      },
-      {
-        name: "Mark Moss",
-        description:
-          "Macroeconomic cycles, monetary history, and long-term Bitcoin game theory.",
-        subCount: 835,
-        channelUrl: "https://www.youtube.com/@1MarkMoss",
-      },
-      {
-        name: "Anthony Pompliano",
-        description:
-          "Interviews with institutional investors, energy executives, and macro analysts on Bitcoin adoption.",
-        subCount: 651,
-        channelUrl: "https://www.youtube.com/@AnthonyPompliano",
-      },
-      {
-        name: "VoskCoin",
-        description:
-          "ASIC hardware unboxings, residential mining setups, and live power draw and efficiency tests.",
-        subCount: 645,
-        channelUrl: "https://www.youtube.com/@VoskCoin",
-      },
-      {
-        name: "MMCrypto",
-        description:
-          "Daily technical analysis, on-chain chart structures, and short-to-mid-term Bitcoin price setups.",
-        subCount: 620,
-        channelUrl: "https://www.youtube.com/@MMCryptoTube",
-      },
-      {
-        name: "The Moon (Carl Runefelt)",
-        description:
-          "Daily Bitcoin market updates, breaking news coverage, and technical price patterns.",
-        subCount: 613,
-        channelUrl: "https://www.youtube.com/c/TheMoonCarl",
-      },
-      {
-        name: "BTC Sessions",
-        description:
-          "Hands-on tutorials on full nodes (Umbrel, Start9), hardware wallets, and UTXO privacy.",
-        subCount: 406,
-        channelUrl: "https://www.youtube.com/@BTCSessions",
-      },
-      {
-        name: "aantonop (Andreas Antonopoulos)",
-        description:
-          "Foundational talks on peer-to-peer consensus, protocol security, and open money systems.",
-        subCount: 349,
-        channelUrl: "https://www.youtube.com/@aantonop",
-      },
-      {
-        name: "Red Panda Mining",
-        description:
-          "ASIC and GPU farm builds, immersion cooling setups, 240V power, and thermal management.",
-        subCount: 294,
-        channelUrl: "https://www.youtube.com/@RedPandaMining",
-      },
-      {
-        name: "Bitcoin University (Matthew Kratter)",
-        description:
-          "Concise analysis of mining pool centralization, node validation, and network attack vectors.",
-        subCount: 276,
-        channelUrl: "https://www.youtube.com/@Bitcoin_University",
-      },
-      {
-        name: "Bitcoin Magazine",
-        description:
-          "Keynote speeches, miner roundtables, industry interviews, and global conference coverage.",
-        subCount: 261,
-        channelUrl: "https://www.youtube.com/@BitcoinMagazine",
-      },
-      {
-        name: "Natalie Brunell (Coin Stories)",
-        description:
-          "Long-form interviews on Bitcoin energy grids, monetary policy, and institutional adoption.",
-        subCount: 245,
-        channelUrl: "https://www.youtube.com/@nataliebrunell",
-      },
-      {
-        name: "Swan Bitcoin",
-        description:
-          "In-depth discussions with Bitcoin Core contributors, macro strategists, and mining leaders.",
-        subCount: 229,
-        channelUrl: "https://www.youtube.com/@Swan_Bitcoin",
-      },
-      {
-        name: "The Hobbyist Miner",
-        description:
-          "Home ASIC mining guides focusing on sound suppression boxes, CFM airflow, and breaker panels.",
-        subCount: 176,
-        channelUrl: "https://www.youtube.com/@TheHobbyistMiner",
-      },
-      {
-        name: "Son of a Tech",
-        description:
-          "ASIC firmware flashing, power metering, algorithm benchmarks, and hardware repair.",
-        subCount: 171,
-        channelUrl: "https://www.youtube.com/@SonofaTech",
-      },
-      {
-        name: "Simply Bitcoin",
-        description:
-          "Daily breakdowns covering mempool statistics, node counts, and network hash rate trends.",
-        subCount: 129,
-        channelUrl: "https://www.youtube.com/@SimplyBitcoin",
-      },
-      {
-        name: "TFTC (Marty Bent)",
-        description:
-          "Interviews focused on stranded-gas mining, energy infrastructure, and Bitcoin freedom tech.",
-        subCount: 101,
-        channelUrl: "https://www.youtube.com/@TFTC",
-      },
-      {
-        name: "Crypto Currently",
-        description:
-          "Market commentary, macro sentiment, and updates on ongoing Bitcoin market cycles.",
-        subCount: 97,
-        channelUrl: "https://www.youtube.com/@cryptocurrentlyYT",
-      },
-      {
-        name: "Rabid Mining",
-        description:
-          "Hash rate efficiency testing, rig builds, undervolting, and small-scale mining experiments.",
-        subCount: 82,
-        channelUrl: "https://www.youtube.com/@RabidMining",
-      },
-      {
-        name: "Crypto Kid",
-        description:
-          "Daily chart analysis, technical setups, and perspectives on emerging Bitcoin trends.",
-        subCount: 68,
-        channelUrl: "https://www.youtube.com/@cryptokid",
-      },
-      {
-        name: "Braiins",
-        description:
-          "Stratum V2 protocol development, mining pool architecture, and Braiins OS autotuning firmware.",
-        subCount: 45,
-        channelUrl: "https://www.youtube.com/@BraiinsMining",
-      },
-      {
-        name: "DJ Mines",
-        description:
-          "Commercial facility builds, containerized ASIC deployments, and 480V three-phase electrical work.",
-        subCount: 42,
-        channelUrl: "https://www.youtube.com/@DJMines",
-      },
-      {
-        name: "Chasing Bitcoin",
-        description:
-          "ASIC hashboard troubleshooting, micro-soldering diagnostics, and power supply repairs.",
-        subCount: 36,
-        channelUrl: "https://www.youtube.com/@ChasingBitcoin",
-      },
-    ])
-    .onConflictDoNothing();
+  await db.insert(events).values([
+    {
+      title: "Bitcoin 2027",
+      year: 2027,
+      startDate: "July 15",
+      endDate: "July 17",
+      location: "Music City Center, Nashville, Tennessee",
+      description: "BTC Inc global policy and leadership.",
+      eventUrl: "https://conference.b.tc/",
+    },
+    {
+      title: "Bitcoin Amsterdam",
+      year: 2027,
+      startDate: "TBA",
+      endDate: "TBA",
+      location: "Amsterdam, Netherlands",
+      description: "BTC Inc European adoption and regulation.",
+      eventUrl: "https://conference.b.tc/",
+    },
+    {
+      title: "Bitcoin MENA",
+      year: 2027,
+      startDate: "TBA",
+      endDate: "TBA",
+      location: "Middle East & North Africa (TBA)",
+      description: "BTC Inc sovereign wealth and energy.",
+      eventUrl: "https://conference.b.tc/",
+    },
+    {
+      title: "Bitcoin Hong Kong",
+      year: 2027,
+      startDate: "August 26",
+      endDate: "August 27",
+      location: "Hong Kong Convention Centre, Hong Kong",
+      description: "BTC Inc institutional liquidity and finance.",
+      eventUrl: "https://conference.b.tc/",
+    },
+    {
+      title: "Bitcoin Japan",
+      year: 2028,
+      startDate: "February",
+      endDate: "February",
+      location: "Tokyo International Forum, Tokyo, Japan",
+      description: "BTC Inc tech innovation and enterprise.",
+      eventUrl: "https://conference.b.tc/",
+    },
+  ]);
 }
+
 
 seed()
   .then(() => process.exit(0))
