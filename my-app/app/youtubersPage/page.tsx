@@ -4,10 +4,7 @@ import { asc } from "drizzle-orm";
 import YoutubersClient from "./YoutubersClient";
 
 export default async function Youtubers() {
- const allyoutubers = await db
-    .select()
-    .from(youtubers)
-    .orderBy(asc(youtubers.id));
+ const allyoutubers = await db.select().from(youtubers)
   return (
     <section className="px-4 pt-12 pb-24 mt-8 grid sm:grid-cols-4 md:grid-cols-8 md:px-6 md:pt-16 xl:grid-cols-12 gap-6">
       <div className="col-span-full lg:mr-3 lg:px-3 lg:col-start-1 lg:col-end-4 xl:col-start-1 xl:col-end-4 flex flex-col mb-6 lg:mb-0 gap-4">

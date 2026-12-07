@@ -5,22 +5,16 @@ import { youtubers } from "@/app/db/schema";
 type Youtubers = InferSelectModel<typeof youtubers>;
 
 type YoutuberClientProps = {
-  youtuber: Youtubers[];
+  youtubers: Youtubers[];
 };
-export default function Youtubers({youtubers} : YoutuberClientProps ) {
-  type youtuber = {
-    name: string;
-    description: string;
-    subcount: number;
-    url: string;
-  };
 
+export default function Youtubers({youtubers} : YoutuberClientProps ) {
   return (<div className="col-span-full min-w-0 grid gap-4 md:grid-cols-2 xl:grid-cols-3 lg:col-start-4 lg:col-end-9 xl:col-start-4 xl:col-end-13">
     {youtubers.map((y) => {
       return (
         <a
           key={y.name}
-          href={y.url}
+          href={y.channelUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="flex flex-col justify-between bg-surface rounded-2xl p-6 ring-1 ring-border transition-transform hover:bg-surface-elevated hover:-translate-y-0.5 hover:cursor-pointer"
@@ -33,7 +27,7 @@ export default function Youtubers({youtubers} : YoutuberClientProps ) {
                 </svg>
               </div>
               <span className="text-xs font-medium uppercase tracking-[0.15em] text-muted-foreground">
-                {y.subcount}K subs
+                {y.subCount}K subs
               </span>
             </div>
             <h3 className="text-base font-medium">{y.name}</h3>

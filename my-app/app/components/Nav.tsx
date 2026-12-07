@@ -3,12 +3,12 @@ import Link from 'next/link';
 import { useState, useEffect } from "react";
 
 const links = [
-  { href: "/miners", label: "MINERS" },
-  { href: "/vendors", label: "VENDORS" },
-  { href: "/prices", label: "PRICES" },
-  { href: "/youtubers", label: "YOUTUBERS" },
-  { href: "/events", label: "EVENTS" },
-  { href: "/learn", label: "LEARN" },
+  { href: "/minersPage", label: "MINERS" },
+  { href: "/vendorsPage", label: "VENDORS" },
+  { href: "/pricesPage", label: "PRICES" },
+  { href: "/youtubersPage", label: "YOUTUBERS" },
+  { href: "/eventsPage", label: "EVENTS" },
+  { href: "/learnPage", label: "LEARN" },
 ] as const;
 
 function MenuIcon({ open }: { open: boolean }) {
@@ -106,7 +106,7 @@ export default function Nav() {
           </div>
 
           <Link
-            href="/getstarted"
+            href="/getstartedPage"
             className="hidden shrink-0 border border-border/80 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.22em] text-foreground transition-colors hover:border-gold hover:text-gold md:inline-block"
           >
             Get Started
