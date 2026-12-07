@@ -1,52 +1,11 @@
-export default function Events() {
-  type Event = {
-    name: string;
-    year: number;
-    startDate: string;
-    endDate: string;
-    location: string;
-    description: string;
-  };
-
-  const events: Event[] = [
-    {
-      name: "Mining Disrupt",
-      year: 2026,
-      startDate: "Jul 21",
-      endDate: "Jul 23",
-      location: "Miami, Florida, USA",
-      description:
-        "The largest global Bitcoin mining expo featuring ASIC manufacturers, hosting providers, and immersion cooling vendors.",
-    },
-    {
-      name: "Bitcoin 2026 — Mining Stage",
-      year: 2026,
-      startDate: "May 27",
-      endDate: "May 29",
-      location: "Las Vegas, Nevada, USA",
-      description:
-        "Dedicated proof-of-work track covering grid stabilization, hashrate derivatives, and Stratum V2 decentralization.",
-    },
-    {
-      name: "Energy & Mining Summit",
-      year: 2026,
-      startDate: "Oct 14",
-      endDate: "Oct 15",
-      location: "Austin, Texas, USA",
-      description:
-        "Technical summit focused on flare-gas mitigation, ERCOT curtailment strategies, and behind-the-meter data centers.",
-    },
-    {
-      name: "Empower: Energizing Bitcoin",
-      year: 2027,
-      startDate: "Mar 10",
-      endDate: "Mar 11",
-      location: "Houston, Texas, USA",
-      description:
-        "Conference uniting energy producers, utilities, and industrial Bitcoin miners on grid-scale compute infrastructure.",
-    },
-  ];
-
+import { events } from "@/app/db/schema";
+import { db } from "@/app/db";
+import { asc } from "drizzle-orm";
+export default async function Events() {
+  const allevents = await db
+    .select()
+    .from(events)
+    .orderBy(asc(events.year));
   return (
     <section className="px-4 pt-12 pb-24 mt-8 grid gap-6 sm:grid-cols-4 md:grid-cols-8 md:px-6 md:pt-16 xl:grid-cols-12">
       <div className="col-span-full flex flex-col mb-6 gap-4 lg:mr-3 lg:px-3 lg:col-start-1 lg:col-end-4 lg:mb-0">
@@ -61,10 +20,13 @@ export default function Events() {
         </a>
       </div>
       <div className="col-span-full min-w-0 grid gap-3 lg:col-start-4 lg:col-end-9 xl:col-start-4 xl:col-end-13">
-        {events.map((e) => {
+        {allevents.map((e) => {
           return (
-            <div
-              key={e.name}
+            <a
+              key={e.title}
+              href={e.eventUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="group flex items-stretch gap-5 rounded-2xl bg-surface p-5 ring-1 ring-border transition-all hover:-translate-y-0.5 hover:bg-surface-elevated hover:cursor-pointer hover:ring-white/15"
             >
               <div className="grid w-fit px-6 shrink-0 place-items-center rounded-xl bg-background ring-1 ring-border">
@@ -73,7 +35,7 @@ export default function Events() {
               </div>
               <div className="min-w-0 flex-1 flex flex-col gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h5 className="font-medium text-foreground">{e.name}</h5>
+                  <h5 className="font-medium text-foreground">{e.title}</h5>
                   <span className="text-xs text-muted-foreground">{e.startDate} – {e.endDate}, {e.year}</span>
                 </div>
                 <div className="text-sm text-muted-foreground flex items-center">
@@ -81,7 +43,7 @@ export default function Events() {
                 </div>
                 <p className="text-sm leading-relaxed text-muted-foreground">{e.description}</p>
               </div>
-            </div>
+            </a>
           );
         })}
       </div>

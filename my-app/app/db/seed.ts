@@ -405,13 +405,13 @@ async function seed() {
     {
       title: "Bitcoin Japan",
       year: 2028,
-      startDate: "February",
-      endDate: "February",
+      startDate: "February TBA",
+      endDate: "February TBA",
       location: "Tokyo International Forum, Tokyo, Japan",
       description: "BTC Inc tech innovation and enterprise.",
       eventUrl: "https://conference.b.tc/",
     },
-  ]);
+  ]).onConflictDoNothing();
 }
 
 
