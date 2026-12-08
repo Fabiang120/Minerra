@@ -1,7 +1,7 @@
 "use client"
 import type { InferSelectModel } from "drizzle-orm";
 import { youtubers } from "@/app/db/schema";
-
+import { getSafeUrl } from "@/app/utils/getSafeUrl";
 type Youtubers = InferSelectModel<typeof youtubers>;
 
 type YoutuberClientProps = {
@@ -11,12 +11,13 @@ type YoutuberClientProps = {
 export default function Youtubers({youtubers} : YoutuberClientProps ) {
   return (<div className="col-span-full min-w-0 grid gap-4 md:grid-cols-2 xl:grid-cols-3 lg:col-start-4 lg:col-end-9 xl:col-start-4 xl:col-end-13">
     {youtubers.map((y) => {
+      const safeUrl = getSafeUrl(y.channelUrl);
       return (
         <a
           key={y.name}
-          href={y.channelUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+          href={safeUrl}
+          target={safeUrl ? "_blank": undefined}
+          rel={safeUrl ? "noopener noreferrer" : undefined}
           className="flex flex-col justify-between bg-surface rounded-2xl p-6 ring-1 ring-border transition-transform hover:bg-surface-elevated hover:-translate-y-0.5 hover:cursor-pointer"
         >
           <div className="flex flex-col items-start gap-3">

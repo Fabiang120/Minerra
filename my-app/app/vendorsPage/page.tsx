@@ -4,7 +4,8 @@ import { db } from "@/app/db/index";
 import VendorsClient from "./VendorsClient";
 
 export default async function Vendors() {
-  const allvendors = await db.select().from(vendors)
+  const { id, name, description, country, region, paymentMethods, trustTier } = vendors;
+  const allvendors = await db.select({ id, name, description, country, region, paymentMethods, trustTier }).from(vendors)
   return (
     <section className="px-4 pt-12 pb-24 mt-8 grid sm:grid-cols-4 md:grid-cols-8 md:px-6 md:pt-16 xl:grid-cols-12 gap-6">
       <div className="col-span-full flex flex-col mb-6 lg:px-3 lg:mr-3 lg:col-start-1 lg:col-end-4 xl:col-start-1 xl:col-end-4 lg:mb-0 gap-4">

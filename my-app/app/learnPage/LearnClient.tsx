@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { learnResources } from "@/app/db/schema";
 import type { InferSelectModel } from "drizzle-orm";
+import { getSafeUrl } from "@/app/utils/getSafeUrl";
 
 type LearnResource = InferSelectModel<typeof learnResources>;
 
@@ -53,12 +54,13 @@ export default function LearnClient({resources} : LearnClientProps){
       </div>
       <div className="col-span-full min-w-0 grid gap-4 sm:grid-cols-2 lg:col-start-4 lg:col-end-9 xl:col-start-4 xl:col-end-13">
         {filteredlearnings.map((l) => {
+          const safeUrl = getSafeUrl(l.url);
           return (
             <a
               key={l.id}
-              href={l.url}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={safeUrl}
+              target={safeUrl ? "_blank" : undefined}
+              rel={safeUrl ? "noopener noreferrer" : undefined}
               className="flex flex-col bg-surface p-6 ring-1 ring-border transition-transform hover:bg-surface-elevated hover:-translate-y-0.5 hover:cursor-pointer"
             >
               <div className="mb-4 flex items-center gap-2">

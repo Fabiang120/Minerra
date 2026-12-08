@@ -1,9 +1,12 @@
 import { events } from "@/app/db/schema";
 import { db } from "@/app/db";
 import { asc } from "drizzle-orm";
+import { getSafeUrl } from "@/app/utils/getSafeUrl";
+
 export default async function Events() {
+  const { id, title, year, startDate, endDate, location, description, eventUrl } = events;
   const allevents = await db
-    .select()
+    .select({ id, title, year, startDate, endDate, location, description, eventUrl })
     .from(events)
     .orderBy(asc(events.year));
   return (
@@ -21,12 +24,13 @@ export default async function Events() {
       </div>
       <div className="col-span-full min-w-0 grid gap-3 lg:col-start-4 lg:col-end-9 xl:col-start-4 xl:col-end-13">
         {allevents.map((e) => {
+          const safeUrl = getSafeUrl(e.eventUrl);
           return (
             <a
               key={e.title}
-              href={e.eventUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={safeUrl}
+              target={safeUrl ? "_blank" : undefined}
+              rel={safeUrl ? "noopener noreferrer" : undefined}
               className="group flex items-stretch gap-5 rounded-2xl bg-surface p-5 ring-1 ring-border transition-all hover:-translate-y-0.5 hover:bg-surface-elevated hover:cursor-pointer hover:ring-white/15"
             >
               <div className="grid w-fit px-6 shrink-0 place-items-center rounded-xl bg-background ring-1 ring-border">

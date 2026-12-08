@@ -5,8 +5,9 @@ import { asc } from "drizzle-orm";
 import LearnClient from "./LearnClient";
 
 export default async function Learn() {
+  const { id, title, resourceType, description, difficulty, url } = learnResources;
   const resources = await db
-    .select()
+    .select({ id, title, resourceType, description, difficulty, url })
     .from(learnResources)
     .orderBy(asc(learnResources.id));
   return (
