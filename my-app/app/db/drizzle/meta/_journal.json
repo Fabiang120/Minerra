@@ -8,6 +8,20 @@
       "when": 1796621360115,
       "tag": "0000_tough_iron_lad",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796852477687,
+      "tag": "0001_romantic_cammi",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796867083761,
+      "tag": "0002_smooth_scrambler",
+      "breakpoints": true
     }
   ]
 }
