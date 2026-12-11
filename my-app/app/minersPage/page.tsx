@@ -11,7 +11,7 @@ export default async function Miners() {
         ASIC miners.
       </h1>
       <p className="mt-2 max-w-[44ch]">
-        Every modern ASIC / CPU ranked by daily net profitability by your chosen kWh.
+        Every modern ASIC / CPU / GPU ranked by daily net profitability by your chosen kWh.
       </p>
     </MinersClient>
   );

@@ -1,78 +1,134 @@
-// Profit / Day = (Coins Mined Per Day x Coin USD Price) - Daily Electricity Cost
+// // Profit / Day = (Coins Mined Per Day x Coin USD Price) - Daily Electricity Cost
 
-// Need access to a database / backend with btc price, kwh avg
-// Along with cryptocurrency types, and symbols
-// Need the name of miners, hashrate, power, profit/day, status, algorithm,
-// market_cat >= 5 mil and volume_24h >=50,000 and proof of work
-import { db } from "@/app/db";
-import { miners, coins } from "@/app/db/schema";
-import { sql } from "drizzle-orm";
+// // Need access to a database / backend with btc price, kwh avg
+// // Along with cryptocurrency types, and symbols
+// // Need the name of miners, hashrate, power, profit/day, status, algorithm,
+// // market_cat >= 5 mil and volume_24h >=50,000 and proof of work
+// import { NextResponse } from "next/server";
+// import { db } from "@/app/db";
+// import { miners, coins } from "@/app/db/schema";
+// import { sql } from "drizzle-orm";
 
-export default async function routes(){
-  // Fetch only proof of work from https://api.coingecko.com/api/v3/coins/markets
-  const allCoinsSymbols = new Set<string>();
-  const coinRows : (typeof coins.$inferInsert)[] = [];
-  let page = 1;
-  let keepFetching = true;
-  while (keepFetching) {
-    const res = await fetch(`https://api.coingecko.com/api/v3/coins/markets?page=${page}`,
-      {
-        headers: { "x-cg-demo-api-key": process.env.GECKO_API_KEY! },
-        cache: "no-store"
-      }
-    );
-    // Fetch until the last coin received from coin gecko is <5mil market cap or coins received is less than <250 meaning we ran out of coins
-    if (!res.ok) throw new Error(`Parent API error: ${res.status}`);
-    const allcoins = await res.json();
-    for (const coin of allcoins) {
-      // Coin gecko returns in descending order of market cap but not total volume
-      // Thats why there are two ifs here
-      if (Number(coin.market_cap) >= 5000000) return;
-      if (coin.current_price == null || Number(coin.total_volume) < 50000) continue;
-      const symbol = coin.symbol.toUpperCase();
-      if (allCoinsSymbols.has(symbol)) continue;
-      allCoinsSymbols.add(symbol);
-      coinRows.push({
-        coingeckoId: coin.id,
-        name: coin.name,
-        symbol: symbol,
-        image: coin.image ?? null,
-        algorithm: null,
-        price: coin.current_price,
-        change24h: coin.price_change_percentage_24h ?? null,
-        change7d: coin.price_change_percentage_7d_in_currency ?? null,
-        volume24h: coin.total_volume,
-        marketCap: coin.market_cap,
-        updatedAt: coin.last_updated ? new Date(coin.last_updated) : new Date(),
-      });
-      page++;
-    }
-  }
-  if (coinRows.length > 0) {
-    await db
-      .insert(coins)
-      // algorithm comes from what to mine later
-      // Addd coin.price_cuange_percentage_7d_in_currency to query params
-      .values(coinRows)
-      // Do not include algorithm below or this will update in future algorith to null
-      // Algorithm comes from whattomine
-      .onConflictDoUpdate({
-        target: coins.coingeckoId,
-        set: {
-          name: sql`excluded.name`,
-          symbol: sql`excluded.symbol`,
-          image: sql`excluded.image`,
-          price: sql`excluded.price`,
-          change24h: sql`excluded.change_24h`,
-          change7d: sql`excluded.change_7d`,
-          volume24h: sql`excluded.volume_24h`,
-          marketCap: sql`excluded.market_cap`,
-          updatedAt: sql`excluded.updated_at`,
-        },
-      });
-  }
+// async function syncCoins() {
+//   const allCoinsSymbols = new Set<string>();
+//   const coinRows: (typeof coins.$inferInsert)[] = [];
+//   let page = 1;
+//   fetchPages: while (true) {
+//     const res = await fetch(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&category=proof-of-work-pow&order=market_cap_desc&per_page=250&page=${page}&price_change_percentage=7d`,
+//       {
+//         headers: { "x-cg-demo-api-key": process.env.GECKO_API_KEY! },
+//         cache: "no-store"
+//       }
+//     );
+//     // Fetch until the last coin received from coin gecko is <5mil market cap or coins received is less than <250 meaning we ran out of coins
+//     if (!res.ok) throw new Error(`Parent API error: ${res.status}`);
+//     const allcoins = await res.json();
+//     if (allcoins.length === 0) break;
+//     for (const coin of allcoins) {
+//       // Coin gecko returns in descending order of market cap but not total volume
+//       // Thats why there are two ifs here
+//       if (Number(coin.market_cap) < 5000000) break fetchPages;
+//       if (coin.current_price == null || Number(coin.total_volume) < 50000 || !coin.id || !coin.name || !coin.symbol) continue;
+//       const symbol = coin.symbol.toUpperCase();
+//       if (allCoinsSymbols.has(symbol)) continue;
+//       allCoinsSymbols.add(symbol);
+//       coinRows.push({
+//         coingeckoId: coin.id,
+//         name: coin.name,
+//         symbol: symbol,
+//         image: coin.image ?? null,
+//         algorithm: null,
+//         price: coin.current_price,
+//         change24h: coin.price_change_percentage_24h ?? null,
+//         change7d: coin.price_change_percentage_7d_in_currency ?? null,
+//         volume24h: coin.total_volume,
+//         marketCap: coin.market_cap,
+//         updatedAt: coin.last_updated ? new Date(coin.last_updated) : new Date(),
+//       });
+//     }
+//     page++;
+//   }
+//   if (coinRows.length > 0) {
+//     await db
+//       .insert(coins)
+//       // algorithm comes from what to mine later
+//       // Addd coin.price_cuange_percentage_7d_in_currency to query params
+//       .values(coinRows)
+//       // Do not include algorithm below or this will update in future algorith to null
+//       // Algorithm comes from whattomine
+//       .onConflictDoUpdate({
+//         target: coins.coingeckoId,
+//         set: {
+//           name: sql`excluded.name`,
+//           symbol: sql`excluded.symbol`,
+//           image: sql`excluded.image`,
+//           price: sql`excluded.price`,
+//           change24h: sql`excluded.change_24h`,
+//           change7d: sql`excluded.change_7d`,
+//           volume24h: sql`excluded.volume_24h`,
+//           marketCap: sql`excluded.market_cap`,
+//           updatedAt: sql`excluded.updated_at`,
+//         },
+//       });
+//   }
+//   return {
+//     syncedCoins: coinRows.length,
+//     coinSymbols: allCoinsSymbols,
+//   };
+// }
 
-// Fetch whattomines hardware list once
-// For each miner check if miner.ticker.toUpperCase() is in CoinGecko set
-// If in set upsert it into miners database, if not in set skip coin not matching rules
-}
+// async function syncMiners(coinSymbols: Set<string> | undefined) {
+//   // Fetch whattomines hardware list once
+//   // For each miner check if miner.ticker.toUpperCase() is in CoinGecko set
+//   // If in set upsert it into miners database, if not in set skip coin not matching rules
+
+//   // Query coins first before miners when doing miners query
+//   // Get approved ticker symbols from allCoinsSymbols if not in this set skip
+//   //Keep querying until allcoinsSymbols are filled
+//   // request coins, asics and gpus at the same time with api key
+//   // Update coins algorithm
+//   const minerRows: (typeof miners.$inferInsert)[] = [];
+//   let approvedCoinSymbols = coinSymbols;
+//   if (!approvedCoinSymbols) {
+//     const existingCoins = await db.select({ symbol: coins.symbol }).from(coins);
+//     approvedCoinSymbols = new Set(existingCoins.map((c) => c.symbol.toUpperCase()));
+//   }
+//   const wtmHeaders = {
+//     Authorization: `Token ${process.env.WHAT_TO_MINE_KEY!}`,
+//   }
+//   const [coinsRes, asicsRes, gpusRes] = await Promise.all([
+//     fetch("https://whattomine.com/api/v1/coins", { headers: wtmHeaders, cache: "no-store" }),
+//     fetch("https://whattomine.com/api/v1/asics", { headers: wtmHeaders, cache: "no-store" }),
+//     fetch("https://whattomine.com/api/v1/gpus", { headers: wtmHeaders, cache: "no-store" }),
+//   ]);
+
+//   if (!coinsRes.ok || !asicsRes.ok || !gpusRes.ok) {
+//     throw new Error(`WhatToMine API error: ${coinsRes.status}/${asicsRes.status}/${gpusRes.status}`);
+//   }
+
+//   const [allcoins, allminers, allgpus] = await Promise.all([
+//     coinsRes.json(),
+//     asicsRes.json(),
+//     gpusRes.json(),
+//   ])
+
+//   // Update coins algorithm so insert into schema more than likely
+//   // insert by iterating through each asicRes, and gpu Res im assuming if CoinRes in approved symbols check asicRes and gpuRes for this coin and upload into miners
+//   // Insert miners via minerRows and then calculate syncedminers with minerRows.length, use excluded as well
+
+//   return syncedMiners;
+// }
+// // Get request for both miners and prices i.e whattomine and coingecko
+// export async function GET(request: NextRequest) {
+//   let syncedCoins = 0;
+//   let syncedMiners = 0;
+//   let coinSymbols: Set<string> | undefined;
+//   const target = request.nextUrl.searchParams.get("target");
+//   if (!target || target === "coins") {
+//     ({ syncedCoins, coinSymbols }  = await syncCoins());
+//   }
+//   if (!target || target === "miners") {
+//     syncedMiners = await syncMiners(coinSymbols);
+//   }
+//   return NextResponse.json({ syncedCoins, syncedMiners });
+// }

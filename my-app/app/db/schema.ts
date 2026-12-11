@@ -37,8 +37,11 @@ export const miners = pgTable("miners", {
   coinsPerDay: doublePrecision("coins_per_day").notNull(),
   statusRanking: text("status_ranking", {
     enum: ["New", "Flagship", "Legacy"],
-  }).array().default([]).notNull()
-})
+  }).array().default([]).notNull(),
+  type: text("type", {
+    enum: ["Asic", "Gpu", "Cpu"],
+  }).notNull()
+});
 
 // Vendors have name, description, country, region,  payment methods, trust tier (Trusted / Watch).
 export const vendors = pgTable("vendors", {

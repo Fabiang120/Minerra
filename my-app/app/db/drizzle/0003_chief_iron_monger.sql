@@ -1,0 +1,1 @@
+ALTER TABLE "miners" ADD COLUMN "type" text NOT NULL;
