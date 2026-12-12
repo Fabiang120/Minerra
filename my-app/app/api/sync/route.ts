@@ -7,7 +7,7 @@
 // import { NextResponse } from "next/server";
 // import { db } from "@/app/db";
 // import { miners, coins } from "@/app/db/schema";
-// import { sql } from "drizzle-orm";
+// import { eq, sql } from "drizzle-orm";
 
 // async function syncCoins() {
 //   const allCoinsSymbols = new Set<string>();
@@ -89,6 +89,8 @@
 //   // Update coins algorithm
 //   const minerRows: (typeof miners.$inferInsert)[] = [];
 //   let approvedCoinSymbols = coinSymbols;
+//   let approvedAlgorithms = new Set<string>();
+//   const algorithmUpdates: Promise<unknown>[] = [];
 //   if (!approvedCoinSymbols) {
 //     const existingCoins = await db.select({ symbol: coins.symbol }).from(coins);
 //     approvedCoinSymbols = new Set(existingCoins.map((c) => c.symbol.toUpperCase()));
@@ -102,6 +104,7 @@
 //     fetch("https://whattomine.com/api/v1/gpus", { headers: wtmHeaders, cache: "no-store" }),
 //   ]);
 
+
 //   if (!coinsRes.ok || !asicsRes.ok || !gpusRes.ok) {
 //     throw new Error(`WhatToMine API error: ${coinsRes.status}/${asicsRes.status}/${gpusRes.status}`);
 //   }
@@ -112,11 +115,52 @@
 //     gpusRes.json(),
 //   ])
 
-//   // Update coins algorithm so insert into schema more than likely
-//   // insert by iterating through each asicRes, and gpu Res im assuming if CoinRes in approved symbols check asicRes and gpuRes for this coin and upload into miners
-//   // Insert miners via minerRows and then calculate syncedminers with minerRows.length, use excluded as well
-
-//   return syncedMiners;
+//   // Get algorithms from allcoins
+//   for (const wtmCoin of allcoins) {
+//     const ticker = wtmCoin.tag?.toUpperCase();
+//     if (!ticker || !approvedCoinSymbols.has(ticker) || !wtmCoin.algorithm) { continue; }
+//       // Need to insert algorithms into approved algorithms
+//       const wtmCoinAlgorithm = wtmCoin.algorithm;
+//       if (approvedAlgorithms.has(wtmCoinAlgorithm)) continue;
+//       approvedAlgorithms.add(wtmCoinAlgorithm);
+//       // Add Algorithm to coin schema
+//       algorithmUpdates.push(
+//         db
+//         .update(coins)
+//         .set({
+//           algorithm: wtmCoinAlgorithm
+//         })
+//         .where(eq(coins.symbol, ticker))
+//       );
+//   }
+//   await Promise.all(algorithmUpdates);
+// // Once you have approved algorithms go through asics and gpus and add them
+//   if (minerRows.length > 0) {
+//     await db
+//       .insert(miners)
+//       .values(minerRows)
+//       .onConflictDoUpdate({
+//         target: coins.coingeckoId,
+//         set: {
+//           whatToMineId: sql`excluded.what_to_mine_id`,
+//           ticker: sql`excluded.ticker`,
+//           model: sql`excluded.model`,
+//           algorithm: sql`excluded.algorithm`,
+//           manufacturer: sql`excluded.manufacturer`,
+//           release: sql`excluded.release`,
+//           hashRate: sql`excluded.hash_rate`,
+//           hashRateUnits: sql`excluded.hash_rate_units`,
+//           watts: sql`excluded.watts`,
+//           coinsPerDay: sql`excluded.coins_per_day`,
+//           statusRanking: sql`excluded.status_ranking`,
+//           type: sql`excluded.type`,
+//         },
+//       });
+//     // Update coins algorithm so insert into schema more than likely
+//     // insert by iterating through each asicRes, and gpu Res im assuming if CoinRes in approved symbols check asicRes and gpuRes for this coin and upload into miners
+//     // Insert miners via minerRows and then calculate syncedminers with minerRows.length, use excluded as well
+//   }
+//   return { syncedMiners : minerRows.length };
 // }
 // // Get request for both miners and prices i.e whattomine and coingecko
 // export async function GET(request: NextRequest) {
@@ -128,7 +172,7 @@
 //     ({ syncedCoins, coinSymbols }  = await syncCoins());
 //   }
 //   if (!target || target === "miners") {
-//     syncedMiners = await syncMiners(coinSymbols);
+//   ({ syncedMiners } = await syncMiners(coinSymbols));
 //   }
 //   return NextResponse.json({ syncedCoins, syncedMiners });
 // }
