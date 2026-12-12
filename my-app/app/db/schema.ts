@@ -26,18 +26,17 @@ export const coins = pgTable("coins", {
 // hashrate,power,algo, power in watts, gross daily revenue in usd, status
 export const miners = pgTable("miners", {
   whatToMineId: integer("what_to_mine_id").primaryKey(),
-  ticker: text("ticker").notNull().references(() => coins.symbol),
   model: text("model").notNull(),
-  algorithm: text("algorithm"),
+  algorithm: text("algorithm").notNull(),
   manufacturer: text("manufacturer"),
   release: text("release"),
   hashRate: doublePrecision("hash_rate").notNull(),
   hashRateUnits: text("hash_rate_units").notNull(),
   watts: integer("watts").notNull(),
-  coinsPerDay: doublePrecision("coins_per_day").notNull(),
+  coinsPerDay: doublePrecision("coins_per_day"),
   statusRanking: text("status_ranking", {
     enum: ["New", "Flagship", "Legacy"],
-  }).array().default([]).notNull(),
+  }).array().default([]),
   type: text("type", {
     enum: ["Asic", "Gpu", "Cpu"],
   }).notNull()
