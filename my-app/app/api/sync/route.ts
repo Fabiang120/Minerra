@@ -4,7 +4,7 @@
 // Along with cryptocurrency types, and symbols
 // Need the name of miners, hashrate, power, profit/day, status, algorithm,
 // market_cat >= 5 mil and volume_24h >=50,000 and proof of work
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/app/db";
 import { miners, coins } from "@/app/db/schema";
 import { eq, sql } from "drizzle-orm";
@@ -121,7 +121,6 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
     if (!ticker || !approvedCoinSymbols.has(ticker) || !wtmCoin.algorithm) { continue; }
       // Need to insert algorithms into approved algorithms
       const wtmCoinAlgorithm = wtmCoin.algorithm;
-      if (approvedAlgorithms.has(wtmCoinAlgorithm)) continue;
       approvedAlgorithms.add(wtmCoinAlgorithm);
       // Add Algorithm to coin schema
       algorithmUpdates.push(
@@ -135,13 +134,16 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
   }
   await Promise.all(algorithmUpdates);
   // Once you have approved algorithms go through asics and gpus and add them
-
+  let seenAsicMinerIds = new Set<string>();
   for (const wtmAsic of allminers) {
-    for (const algo of wtmAsic.algorithms) {
+    for (const algo of wtmAsic.algorithms ?? []) {
       const wtmAsicAlgorithm = algo.name;
       if (!wtmAsicAlgorithm || !approvedAlgorithms.has(wtmAsicAlgorithm)) { continue; }
+      const compositeId = `asic-${wtmAsic.id}-${wtmAsicAlgorithm}`;
+      if (seenAsicMinerIds.has(compositeId)) continue;
+      seenAsicMinerIds.add(compositeId);
       minerRows.push({
-        whatToMineId: wtmAsic.id,
+        whatToMineId: compositeId,
         // Get this from coins
         model: wtmAsic.model,
         // Need a second loop to loop through all the algorithms
@@ -149,43 +151,47 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
         // Asic Route
         manufacturer: wtmAsic.manufacturer,
         release: wtmAsic.release_date,
-        hashRate: wtmAsic.algo.hashrate,
+        hashRate: algo.hashrate,
         // Where do we get this
         hashRateUnits: "H/s",
         // Asic Route from algorihtm loop
-        watts: wtmAsic.algo.power,
+        watts: algo.power,
         // Where?
         coinsPerDay: null,
         // This is self assigned
-        statusRanking: null,
+        statusRanking: [],
         type: "Asic",
       });
     }
   }
 
+  let seenGpuMinerIds = new Set<string>();
   for (const wtmGpu of allgpus) {
-    for (const algo of wtmGpu.algorithms) {
+    for (const algo of wtmGpu.algorithms ?? []) {
       const wtmGpuAlgorithm = algo.name;
       if (!wtmGpuAlgorithm || !approvedAlgorithms.has(wtmGpuAlgorithm)) { continue; }
+      const compositeId = `gpu-${wtmGpu.id}-${wtmGpuAlgorithm}`;
+      if (seenGpuMinerIds.has(compositeId)) continue;
+      seenGpuMinerIds.add(compositeId);
       minerRows.push({
-        whatToMineId: wtmGpuAlgorithm.id,
-        // Get this from coins
-        model: wtmGpuAlgorithm.model,
-        // Need a second loop to loop through all the algorithms
+        whatToMineId: compositeId,
+        // Get this from Gpu Route
+        model: wtmGpu.name,
+        // Gpu Route
         algorithm: wtmGpuAlgorithm,
-        // Asic Route
-        manufacturer: wtmGpuAlgorithm.manufacturer,
-        release: wtmGpuAlgorithm.release_date,
-        hashRate: wtmGpuAlgorithm.algo.hashrate,
-        // Where do we get this
+        // Gpu Route
+        manufacturer: null,
+        release: wtmGpu.release_date,
+        hashRate: algo.hashrate,
+        // Self Assigned check later
         hashRateUnits: "H/s",
-        // Asic Route from algorihtm loop
-        watts: wtmGpuAlgorithm.algo.power,
-        // Where?
+        // Gpu Route
+        watts: algo.power,
+        // Calculate Later On
         coinsPerDay: null,
         // Self Assigned
-        statusRanking: null,
-        type: "Asic",
+        statusRanking: [],
+        type: "Gpu",
       });
     }
   }
@@ -196,9 +202,8 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
       .insert(miners)
       .values(minerRows)
       .onConflictDoUpdate({
-        target: coins.coingeckoId,
+        target: miners.whatToMineId,
         set: {
-          whatToMineId: sql`excluded.what_to_mine_id`,
           model: sql`excluded.model`,
           algorithm: sql`excluded.algorithm`,
           manufacturer: sql`excluded.manufacturer`,

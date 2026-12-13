@@ -25,7 +25,7 @@ export const coins = pgTable("coins", {
 // Miner has a external WhatToMineId,model name, coin ticker, manufacturer,release,
 // hashrate,power,algo, power in watts, gross daily revenue in usd, status
 export const miners = pgTable("miners", {
-  whatToMineId: integer("what_to_mine_id").primaryKey(),
+  whatToMineId: text("what_to_mine_id").primaryKey(),
   model: text("model").notNull(),
   algorithm: text("algorithm").notNull(),
   manufacturer: text("manufacturer"),
