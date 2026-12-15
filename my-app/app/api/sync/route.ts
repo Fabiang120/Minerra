@@ -77,6 +77,7 @@ async function syncCoins() {
   };
 }
 
+// We have to verify that all hashrate are in H/s and not GH/s or MH/s
 async function syncMiners(coinSymbols: Set<string> | undefined) {
   // Fetch whattomines hardware list once
   // For each miner check if miner.ticker.toUpperCase() is in CoinGecko set
@@ -114,13 +115,14 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
     asicsRes.json(),
     gpusRes.json(),
   ])
-
+  // Map<algorithm, Map<ticker, yieldPerHash>>
+  const algoCoinYields = new Map<string, Map<string, number>>();
   // Get algorithms from allcoins
   for (const wtmCoin of allcoins) {
     const ticker = wtmCoin.tag?.toUpperCase();
-    if (!ticker || !approvedCoinSymbols.has(ticker) || !wtmCoin.algorithm) { continue; }
+    const wtmCoinAlgorithm = wtmCoin.algorithm;
+    if (!ticker || !approvedCoinSymbols.has(ticker) || !wtmCoinAlgorithm) { continue; }
       // Need to insert algorithms into approved algorithms
-      const wtmCoinAlgorithm = wtmCoin.algorithm;
       approvedAlgorithms.add(wtmCoinAlgorithm);
       // Add Algorithm to coin schema
       algorithmUpdates.push(
@@ -131,6 +133,20 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
         })
         .where(eq(coins.symbol, ticker))
       );
+    // Find blocks the network mints in 24 hours, multiplying coins rewarded by seconds in day over seconds per block
+    // Then calculate your miner's hashrate over network hashrate
+    const nethash = Number(wtmCoin.nethash);
+    const blockTime = Number(wtmCoin.block_time);
+    const blockReward = Number(wtmCoin.block_reward24 ?? wtmCoin.block_reward);
+    // We have to get fraction of network share our miner mines
+    // Multiply this network share by blocks mined per day then multiply by block reward
+    if (nethash > 0 && blockTime > 0 && blockReward > 0) {
+      const yieldPerHash = ((86400 / blockTime) * blockReward) / nethash;
+      if (!algoCoinYields.has(wtmCoinAlgorithm)) {
+        algoCoinYields.set(wtmCoinAlgorithm, new Map());
+      }
+      algoCoinYields.get(wtmCoinAlgorithm)!.set(ticker, yieldPerHash);
+    }
   }
   await Promise.all(algorithmUpdates);
   // Once you have approved algorithms go through asics and gpus and add them
@@ -141,6 +157,13 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
       if (!wtmAsicAlgorithm || !approvedAlgorithms.has(wtmAsicAlgorithm)) { continue; }
       const compositeId = `asic-${wtmAsic.id}-${wtmAsicAlgorithm}`;
       if (seenAsicMinerIds.has(compositeId)) continue;
+      const coinYieldMap = algoCoinYields.get(wtmAsicAlgorithm);
+      const coinsPerDay: Record<string, number> = {};
+      if (coinYieldMap) {
+        for (const [ticker, yieldPerHash] of coinYieldMap) {
+          coinsPerDay[ticker] = algo.hashrate * yieldPerHash;
+        }
+      }
       seenAsicMinerIds.add(compositeId);
       minerRows.push({
         whatToMineId: compositeId,
@@ -157,7 +180,7 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
         // Asic Route from algorihtm loop
         watts: algo.power,
         // Where?
-        coinsPerDay: null,
+        coinsPerDay: coinsPerDay,
         // This is self assigned
         statusRanking: [],
         type: "Asic",
@@ -172,6 +195,13 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
       if (!wtmGpuAlgorithm || !approvedAlgorithms.has(wtmGpuAlgorithm)) { continue; }
       const compositeId = `gpu-${wtmGpu.id}-${wtmGpuAlgorithm}`;
       if (seenGpuMinerIds.has(compositeId)) continue;
+      const coinYieldMap = algoCoinYields.get(wtmGpuAlgorithm);
+      const coinsPerDay: Record<string, number> = {};
+      if (coinYieldMap) {
+        for (const [ticker, yieldPerHash] of coinYieldMap) {
+          coinsPerDay[ticker] = algo.hashrate * yieldPerHash;
+        }
+      }
       seenGpuMinerIds.add(compositeId);
       minerRows.push({
         whatToMineId: compositeId,
@@ -188,7 +218,7 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
         // Gpu Route
         watts: algo.power,
         // Calculate Later On
-        coinsPerDay: null,
+        coinsPerDay: coinsPerDay,
         // Self Assigned
         statusRanking: [],
         type: "Gpu",
@@ -224,6 +254,10 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
 }
 // Get request for both miners and prices i.e whattomine and coingecko
 export async function GET(request: NextRequest) {
+  const authHeader = request.headers.get("authorization");
+  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   let syncedCoins = 0;
   let syncedMiners = 0;
   let coinSymbols: Set<string> | undefined;
