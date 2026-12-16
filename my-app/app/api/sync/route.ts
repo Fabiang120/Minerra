@@ -3,11 +3,12 @@
 // Need access to a database / backend with btc price, kwh avg
 // Along with cryptocurrency types, and symbols
 // Need the name of miners, hashrate, power, profit/day, status, algorithm,
-// market_cat >= 5 mil and volume_24h >=50,000 and proof of work
+// market_cap >= 1 mil and volume_24h >=50,000 and proof of work
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/app/db";
 import { miners, coins } from "@/app/db/schema";
-import { eq, sql } from "drizzle-orm";
+import { eq, notInArray, sql } from "drizzle-orm";
+import { STATIC_CPUS } from "@/app/db/static-cpus";
 
 async function syncCoins() {
   const allCoinsSymbols = new Set<string>();
@@ -27,7 +28,7 @@ async function syncCoins() {
     for (const coin of allcoins) {
       // Coin gecko returns in descending order of market cap but not total volume
       // Thats why there are two ifs here
-      if (Number(coin.market_cap) < 5000000) break fetchPages;
+      if (Number(coin.market_cap) < 1000000) break fetchPages;
       if (coin.current_price == null || Number(coin.total_volume) < 50000 || !coin.id || !coin.name || !coin.symbol) continue;
       const symbol = coin.symbol.toUpperCase();
       if (allCoinsSymbols.has(symbol)) continue;
@@ -46,8 +47,10 @@ async function syncCoins() {
         updatedAt: coin.last_updated ? new Date(coin.last_updated) : new Date(),
       });
     }
+    if (allcoins.length < 250) break;
     page++;
   }
+  
   if (coinRows.length > 0) {
     await db
       .insert(coins)
@@ -70,6 +73,8 @@ async function syncCoins() {
           updatedAt: sql`excluded.updated_at`,
         },
       });
+    const activeIds = coinRows.map((c) => c.coingeckoId);
+    await db.delete(coins).where(notInArray(coins.coingeckoId, activeIds));
   }
   return {
     syncedCoins: coinRows.length,
@@ -78,6 +83,7 @@ async function syncCoins() {
 }
 
 // We have to verify that all hashrate are in H/s and not GH/s or MH/s
+// Add the cpu miners via static arrays
 async function syncMiners(coinSymbols: Set<string> | undefined) {
   // Fetch whattomines hardware list once
   // For each miner check if miner.ticker.toUpperCase() is in CoinGecko set
@@ -120,7 +126,7 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
   // Get algorithms from allcoins
   for (const wtmCoin of allcoins) {
     const ticker = wtmCoin.tag?.toUpperCase();
-    const wtmCoinAlgorithm = wtmCoin.algorithm;
+    const wtmCoinAlgorithm = wtmCoin.algorithm?.trim().toLowerCase();
     if (!ticker || !approvedCoinSymbols.has(ticker) || !wtmCoinAlgorithm) { continue; }
       // Need to insert algorithms into approved algorithms
       approvedAlgorithms.add(wtmCoinAlgorithm);
@@ -153,15 +159,18 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
   let seenAsicMinerIds = new Set<string>();
   for (const wtmAsic of allminers) {
     for (const algo of wtmAsic.algorithms ?? []) {
-      const wtmAsicAlgorithm = algo.name;
-      if (!wtmAsicAlgorithm || !approvedAlgorithms.has(wtmAsicAlgorithm)) { continue; }
+      const wtmAsicAlgorithm = algo.name?.trim().toLowerCase();
+      if (!wtmAsicAlgorithm || !approvedAlgorithms.has(wtmAsicAlgorithm)) continue;
       const compositeId = `asic-${wtmAsic.id}-${wtmAsicAlgorithm}`;
       if (seenAsicMinerIds.has(compositeId)) continue;
       const coinYieldMap = algoCoinYields.get(wtmAsicAlgorithm);
       const coinsPerDay: Record<string, number> = {};
+      const hashRate = Number(algo.hashrate);
+      if (!Number.isFinite(hashRate) || hashRate <= 0) continue;
+      const watts = Number(algo.power) || 0;
       if (coinYieldMap) {
         for (const [ticker, yieldPerHash] of coinYieldMap) {
-          coinsPerDay[ticker] = algo.hashrate * yieldPerHash;
+          coinsPerDay[ticker] = hashRate * yieldPerHash;
         }
       }
       seenAsicMinerIds.add(compositeId);
@@ -174,15 +183,14 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
         // Asic Route
         manufacturer: wtmAsic.manufacturer,
         release: wtmAsic.release_date,
-        hashRate: algo.hashrate,
+        hashRate: hashRate,
         // Where do we get this
         hashRateUnits: "H/s",
         // Asic Route from algorihtm loop
-        watts: algo.power,
+        watts: watts,
         // Where?
         coinsPerDay: coinsPerDay,
-        // This is self assigned
-        statusRanking: [],
+        // self assign status ranking later
         type: "Asic",
       });
     }
@@ -191,15 +199,18 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
   let seenGpuMinerIds = new Set<string>();
   for (const wtmGpu of allgpus) {
     for (const algo of wtmGpu.algorithms ?? []) {
-      const wtmGpuAlgorithm = algo.name;
-      if (!wtmGpuAlgorithm || !approvedAlgorithms.has(wtmGpuAlgorithm)) { continue; }
+      const wtmGpuAlgorithm = algo.name?.trim().toLowerCase();
+      if (!wtmGpuAlgorithm || !approvedAlgorithms.has(wtmGpuAlgorithm)) continue;
       const compositeId = `gpu-${wtmGpu.id}-${wtmGpuAlgorithm}`;
       if (seenGpuMinerIds.has(compositeId)) continue;
       const coinYieldMap = algoCoinYields.get(wtmGpuAlgorithm);
       const coinsPerDay: Record<string, number> = {};
+      const hashRate = Number(algo.hashrate);
+      if (!Number.isFinite(hashRate) || hashRate <= 0) continue;
+      const watts = Number(algo.power) || 0;
       if (coinYieldMap) {
         for (const [ticker, yieldPerHash] of coinYieldMap) {
-          coinsPerDay[ticker] = algo.hashrate * yieldPerHash;
+          coinsPerDay[ticker] = hashRate * yieldPerHash;
         }
       }
       seenGpuMinerIds.add(compositeId);
@@ -212,6 +223,42 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
         // Gpu Route
         manufacturer: null,
         release: wtmGpu.release_date,
+        hashRate: hashRate,
+        // Self Assigned check later
+        hashRateUnits: "H/s",
+        // Gpu Route
+        watts: watts,
+        // Calculate Later On
+        coinsPerDay: coinsPerDay,
+        // self assign status ranking later
+        type: "Gpu",
+      });
+    }
+  }
+  let seenCpuMinerIds = new Set<string>();
+  for (const cpu of STATIC_CPUS) {
+    for (const algo of cpu.algorithms) {
+      const cpuAlgorithm = algo.name.trim().toLowerCase();
+      if (!cpuAlgorithm || !approvedAlgorithms.has(cpuAlgorithm)) continue;
+      const compositeId = `cpu-${cpu.id}-${cpuAlgorithm}`;
+      if (seenCpuMinerIds.has(compositeId)) { continue; }
+      const coinYieldMap = algoCoinYields.get(cpuAlgorithm);
+      const coinsPerDay: Record<string, number> = {};
+      if (coinYieldMap) {
+        for (const [ticker, yieldPerHash] of coinYieldMap) {
+          coinsPerDay[ticker] = algo.hashrate * yieldPerHash;
+        }
+      }
+      seenCpuMinerIds.add(compositeId);
+      minerRows.push({
+        whatToMineId: compositeId,
+        // Get this from Gpu Route
+        model: cpu.model,
+        // Gpu Route
+        algorithm: cpuAlgorithm,
+        // Gpu Route
+        manufacturer: cpu.manufacturer,
+        release: cpu.release,
         hashRate: algo.hashrate,
         // Self Assigned check later
         hashRateUnits: "H/s",
@@ -219,18 +266,19 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
         watts: algo.power,
         // Calculate Later On
         coinsPerDay: coinsPerDay,
-        // Self Assigned
-        statusRanking: [],
-        type: "Gpu",
+        // self assign status ranking later
+        type: "Cpu",
       });
     }
   }
-
   // At the end upload everything miners rows
-  if (minerRows.length > 0) {
+  // Too many miners rows get uploaded so have to go in batches of 500 miners
+  const Batch_Size = 500;
+  for (let i = 0; i < minerRows.length; i += Batch_Size) {
+    const batch = minerRows.slice(i, i + Batch_Size);
     await db
       .insert(miners)
-      .values(minerRows)
+      .values(batch)
       .onConflictDoUpdate({
         target: miners.whatToMineId,
         set: {
@@ -242,20 +290,22 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
           hashRateUnits: sql`excluded.hash_rate_units`,
           watts: sql`excluded.watts`,
           coinsPerDay: sql`excluded.coins_per_day`,
-          statusRanking: sql`excluded.status_ranking`,
           type: sql`excluded.type`,
         },
       });
-    // Update coins algorithm so insert into schema more than likely
-    // insert by iterating through each asicRes, and gpu Res im assuming if CoinRes in approved symbols check asicRes and gpuRes for this coin and upload into miners
-    // Insert miners via minerRows and then calculate syncedminers with minerRows.length, use excluded as well
+  }
+  if (minerRows.length > 0) {
+    const activeMinerIds = minerRows.map((m) => m.whatToMineId);
+    await db.delete(miners).where(notInArray(miners.whatToMineId, activeMinerIds));
   }
   return { syncedMiners : minerRows.length };
 }
+
 // Get request for both miners and prices i.e whattomine and coingecko
 export async function GET(request: NextRequest) {
   const authHeader = request.headers.get("authorization");
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  const cronSecret = process.env.CRON_SECRET;
+  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   let syncedCoins = 0;

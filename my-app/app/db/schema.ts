@@ -4,14 +4,15 @@ import {
   timestamp,
   integer,
   pgTable,
-  doublePrecision
+  doublePrecision,
+  jsonb
 } from "drizzle-orm/pg-core";
 
 // Coin has CoinGecko Id, coin name, coin symbol is like btc ltc, glyph small symbol, badgecolor which is color, algorithm, price, 24H, 7D, Volume, Market Cap, Updated At
 export const coins = pgTable("coins", {
   coingeckoId: text("coingecko_id").primaryKey(),
   name: text("name").notNull(),
-  symbol: text("symbol").notNull().unique(),
+  symbol: text("symbol").notNull(),
   image: text("image"),
   algorithm: text("algorithm"),
   price: doublePrecision("price").notNull(),
@@ -32,8 +33,8 @@ export const miners = pgTable("miners", {
   release: text("release"),
   hashRate: doublePrecision("hash_rate").notNull(),
   hashRateUnits: text("hash_rate_units").notNull(),
-  watts: integer("watts").notNull(),
-  coinsPerDay: doublePrecision("coins_per_day"),
+  watts: doublePrecision("watts").notNull(),
+  coinsPerDay: jsonb("coins_per_day").$type<Record<string, number>>().notNull().default({}),
   statusRanking: text("status_ranking", {
     enum: ["New", "Flagship", "Legacy"],
   }).array().default([]),

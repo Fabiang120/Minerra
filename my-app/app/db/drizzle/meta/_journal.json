@@ -36,6 +36,13 @@
       "when": 1797299181685,
       "tag": "0004_new_king_cobra",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797392548446,
+      "tag": "0005_strong_onslaught",
+      "breakpoints": true
     }
   ]
 }
