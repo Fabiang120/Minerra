@@ -43,6 +43,13 @@
       "when": 1797392548446,
       "tag": "0005_strong_onslaught",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797449942134,
+      "tag": "0006_ambitious_post",
+      "breakpoints": true
     }
   ]
 }

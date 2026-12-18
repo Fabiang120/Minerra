@@ -184,8 +184,6 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
         manufacturer: wtmAsic.manufacturer,
         release: wtmAsic.release_date,
         hashRate: hashRate,
-        // Where do we get this
-        hashRateUnits: "H/s",
         // Asic Route from algorihtm loop
         watts: watts,
         // Where?
@@ -224,8 +222,6 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
         manufacturer: null,
         release: wtmGpu.release_date,
         hashRate: hashRate,
-        // Self Assigned check later
-        hashRateUnits: "H/s",
         // Gpu Route
         watts: watts,
         // Calculate Later On
@@ -260,8 +256,6 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
         manufacturer: cpu.manufacturer,
         release: cpu.release,
         hashRate: algo.hashrate,
-        // Self Assigned check later
-        hashRateUnits: "H/s",
         // Gpu Route
         watts: algo.power,
         // Calculate Later On
@@ -287,7 +281,6 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
           manufacturer: sql`excluded.manufacturer`,
           release: sql`excluded.release`,
           hashRate: sql`excluded.hash_rate`,
-          hashRateUnits: sql`excluded.hash_rate_units`,
           watts: sql`excluded.watts`,
           coinsPerDay: sql`excluded.coins_per_day`,
           type: sql`excluded.type`,

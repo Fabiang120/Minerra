@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
-import { vendors } from "@/app/db/schema";
+import type { vendors as vendorsTable } from "@/app/db/schema";
 import type { InferSelectModel } from "drizzle-orm";
 
-type Vendors = InferSelectModel<typeof vendors>
+type Vendors = InferSelectModel<typeof vendorsTable>
 
 type VendorsProps = {
   vendors: Vendors[]

@@ -1,8 +1,8 @@
 "use client"
 import type { InferSelectModel } from "drizzle-orm";
-import { youtubers } from "@/app/db/schema";
+import type { youtubers as youtubersTable } from "@/app/db/schema";
 import { getSafeUrl } from "@/app/utils/getSafeUrl";
-type Youtubers = InferSelectModel<typeof youtubers>;
+type Youtubers = InferSelectModel<typeof youtubersTable>;
 
 type YoutuberClientProps = {
   youtubers: Youtubers[];

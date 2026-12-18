@@ -1,12 +1,11 @@
 // This file focuses on use state, onclick, filtering array etc
 "use client";
 import { useState } from "react";
-import { learnResources } from "@/app/db/schema";
+import type { learnResources as learnTable} from "@/app/db/schema";
 import type { InferSelectModel } from "drizzle-orm";
 import { getSafeUrl } from "@/app/utils/getSafeUrl";
 
-type LearnResource = InferSelectModel<typeof learnResources>;
-
+type LearnResource = InferSelectModel<typeof learnTable>;
 type LearnClientProps = {
   resources: LearnResource[];
 };

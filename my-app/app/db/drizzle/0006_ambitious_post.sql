@@ -1,0 +1,1 @@
+ALTER TABLE "miners" DROP COLUMN "hash_rate_units";

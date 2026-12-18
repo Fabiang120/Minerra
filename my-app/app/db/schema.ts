@@ -32,12 +32,8 @@ export const miners = pgTable("miners", {
   manufacturer: text("manufacturer"),
   release: text("release"),
   hashRate: doublePrecision("hash_rate").notNull(),
-  hashRateUnits: text("hash_rate_units").notNull(),
   watts: doublePrecision("watts").notNull(),
   coinsPerDay: jsonb("coins_per_day").$type<Record<string, number>>().notNull().default({}),
-  statusRanking: text("status_ranking", {
-    enum: ["New", "Flagship", "Legacy"],
-  }).array().default([]),
   type: text("type", {
     enum: ["Asic", "Gpu", "Cpu"],
   }).notNull()
