@@ -109,7 +109,7 @@ export default function MinersClient({ miners, coins, children }: MinersClientPr
             <label htmlFor="kwh-number">
               <input
                 id="kwh-number"
-                className="cursor-pointer text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="cursor-pointer text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none mr-1"
                 type="number"
                 min="0"
                 max="0.50"
@@ -120,13 +120,14 @@ export default function MinersClient({ miners, coins, children }: MinersClientPr
                   setKwhRate(Number.isNaN(parsed) ? 0 : parsed);
                 }}
               ></input>
+              kWh
             </label>
           </div>
         </div>
       </div>
 
       <div className="col-span-full min-w-0 flex flex-col gap-6 lg:col-start-4 lg:col-end-9 xl:col-start-4 xl:col-end-13">
-        <div className="flex flex-wrap gap-1">
+        <div className="grid gap-x-1 gap-y-2 grid-cols-[repeat(auto-fill,minmax(90px,1fr))]">
           {coins.map((c) => {
             const active = selectedCoin === c.symbol.toUpperCase();
             const symbol = c.symbol;
@@ -134,7 +135,7 @@ export default function MinersClient({ miners, coins, children }: MinersClientPr
               <button
                 key={c.coingeckoId}
                 onClick={() => handleSelectedCoin(c.symbol.toUpperCase())}
-                className={`inline-flex items-center gap-1.5 py-1.5 px-3 rounded-2xl text-xs border ${active
+                className={`inline-flex items-center justify-center gap-2 py-2 px-4 rounded-2xl text-xs border ${active
                   ? "bg-foreground text-background border-foreground font-semibold"
                   : "bg-surface text-muted-foreground hover:text-foreground border-border"
                   }`}
@@ -143,10 +144,10 @@ export default function MinersClient({ miners, coins, children }: MinersClientPr
                   <img
                     src={c.image}
                     alt={c.symbol}
-                    className="size-4 rounded-full object-cover"
+                    className="size-5 rounded-full object-cover"
                   />
                 )}
-                <span>{symbol}</span>
+                <span className="text-sm">{symbol}</span>
               </button>
             );
           })}
