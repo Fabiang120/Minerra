@@ -1,9 +1,3 @@
-// Profit / Day = (Coins Mined Per Day x Coin USD Price) - Daily Electricity Cost
-
-// Need access to a database / backend with btc price, kwh avg
-// Along with cryptocurrency types, and symbols
-// Need the name of miners, hashrate, power, profit/day, status, algorithm,
-// market_cap >= 1 mil and volume_24h >=50,000 and proof of work
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/app/db";
 import { miners, coins } from "@/app/db/schema";
@@ -55,7 +49,6 @@ async function syncCoins() {
     await db
       .insert(coins)
       // algorithm comes from what to mine later
-      // Addd coin.price_cuange_percentage_7d_in_currency to query params
       .values(coinRows)
       // Do not include algorithm below or this will update in future algorith to null
       // Algorithm comes from whattomine
@@ -82,18 +75,20 @@ async function syncCoins() {
   };
 }
 
-// We have to verify that all hashrate are in H/s and not GH/s or MH/s
-// Add the cpu miners via static arrays
 async function syncMiners(coinSymbols: Set<string> | undefined) {
   // Fetch whattomines hardware list once
   // For each miner check if miner.ticker.toUpperCase() is in CoinGecko set
   // If in set upsert it into miners database, if not in set skip coin not matching rules
-
   // Query coins first before miners when doing miners query
   // Get approved ticker symbols from allCoinsSymbols if not in this set skip
   //Keep querying until allcoinsSymbols are filled
   // request coins, asics and gpus at the same time with api key
   // Update coins algorithm
+  interface wtmAlgorithm {
+    name: string;
+    hashrate: number;
+    power: number;
+  }
   const minerRows: (typeof miners.$inferInsert)[] = [];
   let approvedCoinSymbols = coinSymbols;
   let approvedAlgorithms = new Set<string>();
@@ -115,11 +110,25 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
   if (!coinsRes.ok || !asicsRes.ok || !gpusRes.ok) {
     throw new Error(`WhatToMine API error: ${coinsRes.status}/${asicsRes.status}/${gpusRes.status}`);
   }
-
+  interface wtmAsic {
+    id: number;
+    name: string;
+    manufacturer: string;
+    model: string;
+    variant: string | null;
+    release_date: string | null;
+    algorithms?: wtmAlgorithm[];
+  }
+  interface wtmGpu {
+    id: number;
+    name: string;
+    release_date: string | null;
+    algorithms?: wtmAlgorithm[];
+  }
   const [allcoins, allminers, allgpus] = await Promise.all([
     coinsRes.json(),
-    asicsRes.json(),
-    gpusRes.json(),
+    asicsRes.json() as Promise<wtmAsic[]>,
+    gpusRes.json() as Promise<wtmGpu[]>,
   ])
   // Map<algorithm, Map<ticker, yieldPerHash>>
   const algoCoinYields = new Map<string, Map<string, number>>();
@@ -156,6 +165,8 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
   }
   await Promise.all(algorithmUpdates);
   // Once you have approved algorithms go through asics and gpus and add them
+
+
   let seenAsicMinerIds = new Set<string>();
   for (const wtmAsic of allminers) {
     for (const algo of wtmAsic.algorithms ?? []) {
@@ -186,7 +197,7 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
         hashRate: hashRate,
         // Asic Route from algorihtm loop
         watts: watts,
-        // Where?
+        // Calculation
         coinsPerDay: coinsPerDay,
         // self assign status ranking later
         type: "Asic",
@@ -194,8 +205,12 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
     }
   }
 
+
   let seenGpuMinerIds = new Set<string>();
   for (const wtmGpu of allgpus) {
+    // Parse manufacturer here as whattomine doesnt contain that in api
+    // We may have to change this in future might not get manufacturer always
+    const manufacturerParsed = wtmGpu.name.split("")[0];
     for (const algo of wtmGpu.algorithms ?? []) {
       const wtmGpuAlgorithm = algo.name?.trim().toLowerCase();
       if (!wtmGpuAlgorithm || !approvedAlgorithms.has(wtmGpuAlgorithm)) continue;
@@ -218,19 +233,20 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
         model: wtmGpu.name,
         // Gpu Route
         algorithm: wtmGpuAlgorithm,
-        // Gpu Route
-        manufacturer: null,
+        // Gpu Route no manufacturer
+        manufacturer: manufacturerParsed,
         release: wtmGpu.release_date,
         hashRate: hashRate,
         // Gpu Route
         watts: watts,
-        // Calculate Later On
+        // Calculated from coins route
         coinsPerDay: coinsPerDay,
-        // self assign status ranking later
         type: "Gpu",
       });
     }
   }
+
+
   let seenCpuMinerIds = new Set<string>();
   for (const cpu of STATIC_CPUS) {
     for (const algo of cpu.algorithms) {
@@ -248,25 +264,25 @@ async function syncMiners(coinSymbols: Set<string> | undefined) {
       seenCpuMinerIds.add(compositeId);
       minerRows.push({
         whatToMineId: compositeId,
-        // Get this from Gpu Route
+        // Cpu info
         model: cpu.model,
-        // Gpu Route
+        // Cpu info
         algorithm: cpuAlgorithm,
-        // Gpu Route
+        // Cpu info
         manufacturer: cpu.manufacturer,
         release: cpu.release,
         hashRate: algo.hashrate,
-        // Gpu Route
+        // Cpu info
         watts: algo.power,
-        // Calculate Later On
+        // Cpu Info Calculated Here from Coin route
         coinsPerDay: coinsPerDay,
-        // self assign status ranking later
         type: "Cpu",
       });
     }
   }
   // At the end upload everything miners rows
   // Too many miners rows get uploaded so have to go in batches of 500 miners
+  // If query all you will get postgre error
   const Batch_Size = 500;
   for (let i = 0; i < minerRows.length; i += Batch_Size) {
     const batch = minerRows.slice(i, i + Batch_Size);

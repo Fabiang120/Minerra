@@ -1,7 +1,11 @@
 // To do
-// Fix long float of profit/day 
+// Fix long float of profit/day
 // When a user clicks for something only show that coin in top two
-// Allow for multiple clicks of buttons for the coins 
+// Allow for multiple clicks of buttons for the coins
+// Make pills bigger
+// Make release day stay on one line always
+// Make profit when it goes negative red
+// Make cost negative and red 
 "use client"
 import { useMemo, useState, type ReactNode } from 'react';
 import { miners as minersTable } from "@/app/db/schema";
@@ -73,6 +77,13 @@ export default function MinersClient({ miners, coins, children }: MinersClientPr
   }, [miners, coinMap, searchedMiner, selectedCoin, kwhRate]);
   
 
+  const hashRateCalculator = (hashRate : number) => {
+    const hashRateTypes = ["H/s", "kH/s", "MH/s", "GH/s", "TH/s", "PH/s"];
+    if (!hashRate) { return "H/s"; };
+    const exponent = Math.log10(hashRate);
+    const index = Math.floor((exponent / 3));
+    return hashRateTypes[index];
+  }
   return (
     <section className="px-4 pt-12 pb-24 mt-8 grid sm:grid-cols-4 md:grid-cols-8 md:px-6 md:pt-16 xl:grid-cols-12 gap-6 xl:gap-8">
       <div className="col-span-full lg:px-3 lg:col-start-1 lg:mr-3 lg:col-end-4 xl:col-start-1 xl:col-end-4 flex flex-col mb-6 lg:mb-0 gap-4">
@@ -173,7 +184,7 @@ export default function MinersClient({ miners, coins, children }: MinersClientPr
                 <th className="py-4 px-4">MODEL</th>
                 <th className="py-4 px-4">RELEASE</th>
                 <th className="py-4 px-4">TOP</th>
-                <th className="py-4 px-4">PROFIT / DAY</th>
+                <th className="py-4 px-4">PROFIT</th>
                 <th className="py-4 px-4 hidden lg:table-cell">HASHRATE</th>
                 <th className="py-4 px-4 hidden lg:table-cell">ALGORITHM</th>
                 <th className="py-4 px-4 hidden lg:table-cell">COST</th>
@@ -211,10 +222,10 @@ export default function MinersClient({ miners, coins, children }: MinersClientPr
                         )}
                       </div>
                     </td>
-                    <td className="py-4 px-4 text-success tabular-nums">{m.profit}</td>
-                    <td className="py-4 px-4 text-foreground hidden tabular-nums lg:table-cell">{m.hashRate}</td>
+                    <td className="py-4 px-4 text-success tabular-nums">${m.profit.toFixed(2)} /day</td>
+                    <td className="py-4 px-4 text-foreground hidden tabular-nums lg:table-cell">{m.hashRate}{hashRateCalculator(m.hashRate)}</td>
                     <td className="py-4 px-4 tabular-nums hidden lg:table-cell">{m.algorithm}</td>
-                    <td className="py-4 px-4 tabular-nums hidden lg:table-cell">{m.dailyPowerCost}</td>
+                    <td className="py-4 px-4 tabular-nums hidden lg:table-cell">${(m.dailyPowerCost).toFixed(2)} /day</td>
                   </tr>
                 );
               })}

@@ -140,7 +140,7 @@ export default function Nav() {
               </Link>
             ))}
             <Link
-              href="/getstarted"
+              href="/getstartedPage"
               onClick={() => setOpen(false)}
               className="flex justify-center mt-8 border border-border/80 px-5 py-4 text-xs font-semibold uppercase tracking-[0.22em] text-foreground transition-colors hover:border-gold hover:text-gold md:inline-block"
             >

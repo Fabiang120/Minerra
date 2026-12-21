@@ -1,9 +1,19 @@
-// Need a fetch for backend vendors verified, rejected vendors, asic models tracked
+import { count, eq} from "drizzle-orm";
+import { miners, vendors } from "@/app/db/schema";
+import { db } from "@/app/db";
+
+
+const [vendorCount, asicCount] = await Promise.all([
+  db.$count(vendors),
+  db.$count(miners, eq(miners.type, "Asic")),
+]);
+
 const stats = [
-  { label: "Vendors verified", value: "12" },
-  { label: "Rejected this year", value: "47" },
-  { label: "ASIC models tracked", value: "60+" },
+  { label: "Vendors verified", value: vendorCount },
+  { label: "Rejected this year", value: "0" },
+  { label: "ASIC models tracked", value: asicCount },
 ];
+
 
 
 export default function Home() {

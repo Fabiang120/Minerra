@@ -4,6 +4,7 @@ import { learnResources } from "@/app/db/schema";
 import { asc } from "drizzle-orm";
 import LearnClient from "./LearnClient";
 
+
 export default async function Learn() {
   const { id, title, resourceType, description, difficulty, url } = learnResources;
   const resources = await db
